@@ -253,11 +253,11 @@ export function start(root, data) {
       add(pair, new Box(0.34, 0.08, 0.05), pm);
       for (const x of [-0.09, 0.09]) add(pair, new Box(0.14, 0.46, 0.05), pm, x, -0.27, 0);
       pair.visible = false;
-      const A = new V3(1.3, 0.8, 0.8), B = new V3(), door = new V3(1.3, 0.95, 0.8), gm = st.game, PF = 0.028;
+      const A = new V3(1.3, 0.8, 0.8), B = new V3(), door = new V3(1.3, 0.95, 0.8), gm = st.game, PF = 0.018;
       const water = noSh(add(g, rx(new Cyl(0.37, 0.37, 0.01, 24)), basic({ color: RAW.clone() }), 1.3, 0.76, 0.575));
       water.visible = false;
       let spin = 0, lvl = 0, hold = false, ft = 0, n = 0, tgt = 0.5, band = 0.11, speed = 0.4, wob = 0, res = [], perf = 0, fly = null, gt = 0, suds = 0, near = 1;
-      const ORD = [[0.13, 0.34, 0], [0.1, 0.42, 0], [0.1, 0.32, 0.5], [0.08, 0.46, 0.5], [0.065, 0.5, 0.7]];
+      const ORD = [[0.09, 0.34, 0], [0.05, 0.42, 0], [0.045, 0.34, 0.5], [0.04, 0.48, 0.5], [0.036, 0.54, 0.7]];
       const order = () => (([band, speed, wob] = ORD[n]), (tgt = 0.3 + gr() * 0.5), (lvl = 0));
       const adv = (to) => {
         const e = clamp((to - ft) / 1000, 0, 0.1), g0 = gt;
@@ -293,7 +293,7 @@ export function start(root, data) {
         stats: () => [min(n + 1, 5)],
         meter: () => [lvl, tgt - band, tgt + band, tgt - PF, tgt + PF],
         score: () => ({
-          ...rate(G.pts, [300, 550, 800]),
+          ...rate(G.pts, [400, 650, 900]),
           parts: [perf, round((100 * res.reduce((a, b) => a + b, 0)) / max(res.length, 1))],
           note: near < 1 ? fmt(gm.near, [max(1, round(near * 100))]) : null,
         }),
@@ -392,11 +392,11 @@ export function start(root, data) {
         },
         stats: () => G.cnt,
         meter: () => [max(0, G.t) / TT],
-        score: () => ({ ...rate(G.pts, [600, 1500, 2800]), parts: G.cnt }),
+        score: () => ({ ...rate(G.pts, [800, 2800, 4500]), parts: G.cnt }),
       });
       return (t, dt) => {
         let ext = 0;
-        const play = game === G, live = play && G.run, v = live ? (0.9 + (1 - max(G.t, 0) / TT) * 0.95) * ((G.sf -= dt) > 0 ? 0.55 : 1) : play ? 0 : 0.75;
+        const play = game === G, live = play && G.run, v = live ? (0.9 + (1 - max(G.t, 0) / TT) * 1.25) * ((G.sf -= dt) > 0 ? 0.55 : 1) : play ? 0 : 0.75;
         if (live && !G.over && (G.t -= dt) <= 0) G.over = true;
         const minX = min(...bx.filter((b) => !b.st).map((b) => b.x), X0 + 1.2), tb = live && target();
         ring.visible = play;
@@ -524,7 +524,7 @@ export function start(root, data) {
         truth = tab.filter((r) => r.run).length;
         const en = tab.filter((r) => r.on).length;
         says = gr() < 0.5 ? truth : en !== truth && gr() < 0.75 ? en : truth + (truth > 0 && gr() < 0.5 ? -1 : 1);
-        T0 = tl = max(6, 12 - k);
+        T0 = tl = max(5, 10 - k);
         verdict = 0;
         rv++;
         screenDirty = true;
@@ -534,7 +534,7 @@ export function start(root, data) {
         last = said === (says === truth);
         if (said == null) bad(G, at, gm.pop.time);
         else if (last) good(G, 100 + round(max(0, tl) * 10), at, gm.pop.right);
-        else bad(G, at, fmt(gm.pop.wrongN, [truth]));
+        else bad(G, at, fmt(gm.pop.wrongN, [truth]), false, 100);
         verdict = 1.6;
         rv++;
         screenDirty = true;
@@ -545,7 +545,7 @@ export function start(root, data) {
         act: (key, d) => d && G.run && !G.over && verdict <= 0 && judge(key === yes),
         stats: () => [min(k + 1, 6)],
         meter: () => [verdict > 0 ? 0 : max(0, tl) / T0],
-        score: () => ({ ...rate(G.pts, [750, 1150, 1600]), parts: [G.right, 6] }),
+        score: () => ({ ...rate(G.pts, [400, 1000, 1550]), parts: [G.right, 6] }),
         ui(card) {
           const w = el('div', 'ws-gt', card);
           G.capEl = el('p', 'ws-gt-cap', w);
@@ -767,7 +767,7 @@ export function start(root, data) {
   const toGate = (p) => {
     const pr = 1 - max(NG.t, 0) / NT, r = gr(), a = 0.4 - pr * 0.12;
     p.code = OPEN[NG.n++] ?? (r < a ? 200 : r < a + 0.25 ? 500 : r < a + 0.47 + pr * 0.06 ? 429 : 401);
-    Object.assign(p, { st: 'gate', fill: 0, win: 0, early: 0, bo: false, x2: p.code === 500 && NG.n > 5 && gr() < 0.4, b: 0.9 + gr() * 0.6, w: 1.05 - pr * 0.3 });
+    Object.assign(p, { st: 'gate', fill: 0, win: 0, early: 0, bo: false, x2: p.code === 500 && NG.n > 5 && gr() < 0.4, b: 0.9 + gr() * 0.6, w: 1.0 - pr * 0.4 });
     p.tt = p.t0 = p.code === 200 ? 0.35 : p.code === 500 ? 1.6 - pr * 0.45 : 1.4;
     cur = p;
     paint(p);
@@ -779,7 +779,7 @@ export function start(root, data) {
     if (p.code === 500 && p.x2 && !p.bo) return Object.assign(p, { bo: true, fill: 0, b: 1.2 }), pop(gm3.pop.again, at, BAD), sfx('knock');
     if (p.code === 500 && !p.bo) return NG.cnt[0]++, good(NG, 100, at, gm3.pop.retried), leave(p, true);
     if (p.code === 401) return bad(NG, at, gm3.pop.storm, false, 50), leave(p, false);
-    const pf = p.w - p.win < 0.2;
+    const pf = p.w - p.win < 0.1;
     if (p.win > 0) return NG.cnt[0]++, good(NG, pf ? 200 : round(150 - (50 * (p.w - p.win)) / p.w), at, pf ? gm3.pop.perfect : gm3.pop.backoff, pf), leave(p, true);
     if (++p.early > 1) return bad(NG, at, gm3.pop.limited, true), leave(p, false);
     bad(NG, at, gm3.pop.early, false, 20);
@@ -822,7 +822,7 @@ export function start(root, data) {
     frame: [0.3, 0.5, 0.7].map((u) => cable.getPointAt(u)).concat(gp.clone().setY(2.9)),
     stats: () => NG.cnt,
     meter: () => [max(0, NG.t) / NT],
-    score: () => ({ ...rate(NG.pts, [500, 1400, 2600]), parts: NG.cnt }),
+    score: () => ({ ...rate(NG.pts, [2000, 3500, 6500]), parts: NG.cnt }),
   });
   const net = (dt) => {
     const play = game === NG, live = play && NG.run, du = (dt * (live ? 1.15 + (1 - max(NG.t, 0) / NT) * 0.8 : 1.2)) / clen;
