@@ -1,6 +1,6 @@
 # Uses
 
-Source: https://cengizhandemiir.github.io/uses/
+Source: https://cengizhandemir.dev/uses/
 
 What I work with day to day. Nothing here is sponsored.
 
@@ -19,6 +19,6 @@ What I work with day to day. Nothing here is sponsored.
 
 - **APIs**: curl and the Postman CLI, with a copy-ready request in every pull request
 - **Logs**: CloudWatch Logs Insights, for checking the night after a deploy
-- **Browsers**: Playwright for screenshots and checks, and a real browser whenever curl and the browser might disagree ([they can](https://cengizhandemiir.github.io/notes/curl-sec-fetch/))
+- **Browsers**: Playwright for screenshots and checks, and a real browser whenever curl and the browser might disagree ([they can](https://cengizhandemir.dev/notes/curl-sec-fetch/))
 
-How this site is made is on the [colophon](https://cengizhandemiir.github.io/colophon/).
+How this site is made is on the [colophon](https://cengizhandemir.dev/colophon/).

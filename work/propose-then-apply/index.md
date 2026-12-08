@@ -1,6 +1,6 @@
 # The agent proposes, the human applies
 
-Source: https://cengizhandemiir.github.io/work/propose-then-apply/
+Source: https://cengizhandemir.dev/work/propose-then-apply/
 
 Heybooster’s AI chat can recommend Google Ads negative keywords and placement exclusions, but it cannot apply them: only a confirmation card can. Then I made the card hold only what the conversation had named.
 
@@ -54,7 +54,7 @@ Users also ask by rule: no brand name, ROAS below 1, cost per click above a thre
 
 The report tool now takes filters that the server applies to the whole table before paging, and returns the match count and column totals. The model cannot copy hundreds of rows into a tool call: a row cost about 53 output tokens, so about 300 rows filled the 16,000-token limit. So for a rule it passes the filter call itself, and the server reads the first 500 matching rows. On the same question the chat’s match count equalled my own count over the raw table, and the card held exactly the first 500 minus 10 terms too long for Google Ads.
 
-Totals also stopped the model from inventing an average. Asked for a cost per click “above average”, it had assumed one and added a condition nobody asked for, which kept 1.4% of the matching rows. With totals its count equalled the count on the raw table. The same tests found that a brand typed with a capital İ filtered out nothing, which became a note on [Python’s casefold and the Turkish İ](https://cengizhandemiir.github.io/notes/turkish-dotted-i/).
+Totals also stopped the model from inventing an average. Asked for a cost per click “above average”, it had assumed one and added a condition nobody asked for, which kept 1.4% of the matching rows. With totals its count equalled the count on the raw table. The same tests found that a brand typed with a capital İ filtered out nothing, which became a note on [Python’s casefold and the Turkish İ](https://cengizhandemir.dev/notes/turkish-dotted-i/).
 
 > My first totals summed every numeric column. In a replay the model reported the ROAS column’s sum, 0.82, as the overall ROAS, which was 0.0008. Ratio columns are no longer summed.
 
@@ -79,4 +79,4 @@ On 26 November I stopped and ran a read-only test matrix first, across several a
 
 Left open when the ticket closed: the rule runs on the nightly report while the card shows live numbers, and the model sometimes proposes terms that are central to the business.
 
-[All write-ups](https://cengizhandemiir.github.io/work/)
+[All write-ups](https://cengizhandemir.dev/work/)

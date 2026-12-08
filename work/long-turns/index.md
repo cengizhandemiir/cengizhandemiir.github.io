@@ -1,6 +1,6 @@
 # Answers that survive a four-minute turn
 
-Source: https://cengizhandemiir.github.io/work/long-turns/
+Source: https://cengizhandemir.dev/work/long-turns/
 
 A customer’s answer finished on our server after 269 seconds and never reached the browser. The stream had been silent for too long, and only the browser could save the turn.
 
@@ -86,4 +86,4 @@ A teammate added the other half on the frontend: a stall timeout of about 60 s
 
 The change went to production the same day. At that point the evidence was the replays: I had not seen a ping or a server-side save on a live production turn.
 
-[All write-ups](https://cengizhandemiir.github.io/work/)
+[All write-ups](https://cengizhandemir.dev/work/)

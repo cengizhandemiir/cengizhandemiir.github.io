@@ -1,6 +1,6 @@
 # 18-digit ids do not survive JavaScript
 
-Source: https://cengizhandemiir.github.io/notes/large-ids-in-javascript/
+Source: https://cengizhandemir.dev/notes/large-ids-in-javascript/
 
 Note · 27 October 2026
 
@@ -54,4 +54,4 @@ Above 253 − 1, a column stays text. Metrics and shorter ids convert as before.
 
 An id is a label made of digits, not a number. A 64-bit id that JavaScript will read should travel as a string, and a numeric conversion over whole tables needs the limit check everywhere it runs.
 
-[All notes](https://cengizhandemiir.github.io/notes/)
+[All notes](https://cengizhandemir.dev/notes/)

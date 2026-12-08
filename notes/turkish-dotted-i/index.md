@@ -1,6 +1,6 @@
 # Python’s casefold and the Turkish İ
 
-Source: https://cengizhandemiir.github.io/notes/turkish-dotted-i/
+Source: https://cengizhandemir.dev/notes/turkish-dotted-i/
 
 Note · 26 November 2026
 
@@ -63,4 +63,4 @@ True
 
 The trade-off is that ı and i become one letter inside this filter, so `_fold("ılık") == _fold("ilik")` is also `True`. Two Turkish words that differ only in that letter can no longer be told apart by a `not_contains` rule.
 
-[All notes](https://cengizhandemiir.github.io/notes/)
+[All notes](https://cengizhandemir.dev/notes/)

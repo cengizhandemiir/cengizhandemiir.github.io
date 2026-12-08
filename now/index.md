@@ -1,12 +1,12 @@
 # Now
 
-Source: https://cengizhandemiir.github.io/now/
+Source: https://cengizhandemir.dev/now/
 
 Updated 6 December 2026 · Istanbul
 
 ## At work
 
-Checking every Google Ads answer the agent gives against an independent count of the account. It is the next step after [the replay work](https://cengizhandemiir.github.io/work/google-ads-ground-truth/): there, 60 recorded turns; here, the answers people get every day.
+Checking every Google Ads answer the agent gives against an independent count of the account. It is the next step after [the replay work](https://cengizhandemir.dev/work/google-ads-ground-truth/): there, 60 recorded turns; here, the answers people get every day.
 
 ## Outside work
 

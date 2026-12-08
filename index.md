@@ -1,6 +1,6 @@
 # Cengizhan Demir.
 
-Source: https://cengizhandemiir.github.io/
+Source: https://cengizhandemir.dev/
 
 Software engineer at [heybooster](https://www.heybooster.ai/). I build the LLM agent that answers marketers’ questions from their live ad accounts, the pipelines behind it, and a crawler for competitors’ ads. Then I check the agent against counts I make myself.
 
@@ -10,25 +10,25 @@ Software engineer at [heybooster](https://www.heybooster.ai/). I build the LLM a
 4. Python backend
 5. LLM agents
 
-[Read the write-ups →](https://cengizhandemiir.github.io/work/) · [About me](https://cengizhandemiir.github.io/about/)
+[Read the write-ups →](https://cengizhandemir.dev/work/) · [About me](https://cengizhandemir.dev/about/)
 
-- **[The workshop](https://cengizhandemiir.github.io/about/)** (2017–22): Ran a denim-washing workshop while studying mechatronics; CNC shops and a university electric-vehicle team on the side.
-- **[Test bench](https://cengizhandemiir.github.io/cv/)** (2023–24): QA engineer: end-to-end suites in Playwright and Selenium. Never trust the happy path.
-- **[Server room](https://cengizhandemiir.github.io/work/)** (2023–now): Python services, scheduled pipelines over ad-platform APIs, a nightly crawler.
+- **[The workshop](https://cengizhandemir.dev/about/)** (2017–22): Ran a denim-washing workshop while studying mechatronics; CNC shops and a university electric-vehicle team on the side.
+- **[Test bench](https://cengizhandemir.dev/cv/)** (2023–24): QA engineer: end-to-end suites in Playwright and Selenium. Never trust the happy path.
+- **[Server room](https://cengizhandemir.dev/work/)** (2023–now): Python services, scheduled pipelines over ad-platform APIs, a nightly crawler.
 - **[Agent console](#trace)** (now): An LLM agent that answers questions over live ad accounts, checked against an independent count.
 
 ## Measured before and after.
 
 Each write-up starts from a number in production and ends with the same number after the change.
 
-- [Answers that survive a four-minute turn](https://cengizhandemiir.github.io/work/long-turns/): lost at 269 s → saved (Nov 2026)
-- [Report search in 300 ms](https://cengizhandemiir.github.io/work/report-search/): 10.1 s → 298 ms (Nov 2026)
-- [Agent answers that match the account](https://cengizhandemiir.github.io/work/google-ads-ground-truth/): 15% failed → 8% (Nov 2026)
-- [Competitor video ads that play](https://cengizhandemiir.github.io/work/competitor-video/): 53% broken → 130/130 play (Nov 2026)
-- [Meta reports, from minutes to seconds](https://cengizhandemiir.github.io/work/meta-reports/): 226 s → 29 s (Oct 2026)
-- [Choosing the model by measurement](https://cengizhandemiir.github.io/work/choosing-the-model/): 2/5 → 5/5 (Oct 2026)
+- [Answers that survive a four-minute turn](https://cengizhandemir.dev/work/long-turns/): lost at 269 s → saved (Nov 2026)
+- [Report search in 300 ms](https://cengizhandemir.dev/work/report-search/): 10.1 s → 298 ms (Nov 2026)
+- [Agent answers that match the account](https://cengizhandemir.dev/work/google-ads-ground-truth/): 15% failed → 8% (Nov 2026)
+- [Competitor video ads that play](https://cengizhandemir.dev/work/competitor-video/): 53% broken → 130/130 play (Nov 2026)
+- [Meta reports, from minutes to seconds](https://cengizhandemir.dev/work/meta-reports/): 226 s → 29 s (Oct 2026)
+- [Choosing the model by measurement](https://cengizhandemir.dev/work/choosing-the-model/): 2/5 → 5/5 (Oct 2026)
 
-[All write-ups →](https://cengizhandemiir.github.io/work/)
+[All write-ups →](https://cengizhandemir.dev/work/)
 
 ## One question, twelve steps.
 
@@ -55,15 +55,15 @@ What happens between a marketer’s question and the answer: the agent plans and
 
 While I studied mechatronics, I ran a denim-washing workshop. After CNC shops and a university electric-vehicle team, I came to software through QA, where the job was finding where things break. Now I build an LLM agent, and I treat its answers the way I treated test results: checked against something I counted myself.
 
-[The longer story →](https://cengizhandemiir.github.io/about/)
+[The longer story →](https://cengizhandemir.dev/about/)
 
 ## Short notes, one bug each.
 
-- 26 Nov 2026: [Python’s casefold and the Turkish İ](https://cengizhandemiir.github.io/notes/turkish-dotted-i/)
-- 25 Nov 2026: [curl does not send Sec-Fetch headers](https://cengizhandemiir.github.io/notes/curl-sec-fetch/)
-- 24 Nov 2026: [A Google refresh token refreshes only with the client that issued it](https://cengizhandemiir.github.io/notes/refresh-token-client/)
-- 17 Nov 2026: [Elasticsearch ignored our gzip](https://cengizhandemiir.github.io/notes/elasticsearch-gzip/)
-- 17 Nov 2026: [Türkçe karakterler ve ensure_ascii](https://cengizhandemiir.github.io/notes/ensure-ascii/) TR
-- 17 Nov 2026: [`tool_choice: none` is not an answer](https://cengizhandemiir.github.io/notes/tool-choice-none/)
+- 26 Nov 2026: [Python’s casefold and the Turkish İ](https://cengizhandemir.dev/notes/turkish-dotted-i/)
+- 25 Nov 2026: [curl does not send Sec-Fetch headers](https://cengizhandemir.dev/notes/curl-sec-fetch/)
+- 24 Nov 2026: [A Google refresh token refreshes only with the client that issued it](https://cengizhandemir.dev/notes/refresh-token-client/)
+- 17 Nov 2026: [Elasticsearch ignored our gzip](https://cengizhandemir.dev/notes/elasticsearch-gzip/)
+- 17 Nov 2026: [Türkçe karakterler ve ensure_ascii](https://cengizhandemir.dev/notes/ensure-ascii/) TR
+- 17 Nov 2026: [`tool_choice: none` is not an answer](https://cengizhandemir.dev/notes/tool-choice-none/)
 
-[All notes →](https://cengizhandemiir.github.io/notes/)
+[All notes →](https://cengizhandemir.dev/notes/)

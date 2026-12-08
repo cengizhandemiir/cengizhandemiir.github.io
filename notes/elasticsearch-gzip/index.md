@@ -1,6 +1,6 @@
 # Elasticsearch ignored our gzip
 
-Source: https://cengizhandemiir.github.io/notes/elasticsearch-gzip/
+Source: https://cengizhandemir.dev/notes/elasticsearch-gzip/
 
 Note · 17 November 2026
 
@@ -43,6 +43,6 @@ The script walks the stored JSON string and returns `[name, type, rows]` for eac
 
 The other options were a summary field written by the service that stores the reports, a longer timeout, which would only hide the cost, and gzip at the infrastructure level.
 
-The habit I kept from this: when a search tool is slow, compare `took` and time to first byte with the wall time and the response size before touching the query. The rest of that week’s search work is in [Report search in 300 ms](https://cengizhandemiir.github.io/work/report-search/).
+The habit I kept from this: when a search tool is slow, compare `took` and time to first byte with the wall time and the response size before touching the query. The rest of that week’s search work is in [Report search in 300 ms](https://cengizhandemir.dev/work/report-search/).
 
-[All notes](https://cengizhandemiir.github.io/notes/)
+[All notes](https://cengizhandemir.dev/notes/)

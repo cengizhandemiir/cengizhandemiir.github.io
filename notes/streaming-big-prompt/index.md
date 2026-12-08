@@ -1,6 +1,6 @@
 # Streaming does not help when the prompt is the bottleneck
 
-Source: https://cengizhandemiir.github.io/notes/streaming-big-prompt/
+Source: https://cengizhandemir.dev/notes/streaming-big-prompt/
 
 Note · 21 May 2026
 
@@ -31,4 +31,4 @@ We did not build a streaming endpoint. It would have added code and changed noth
 
 The check I would run again before any streaming work: on a real prompt, log the time to the first chunk and the gaps between chunks, next to a tiny control prompt. If the chunks arrive together at the end, the time is going into reading the input, and only a smaller prompt will help.
 
-[All notes](https://cengizhandemiir.github.io/notes/)
+[All notes](https://cengizhandemir.dev/notes/)

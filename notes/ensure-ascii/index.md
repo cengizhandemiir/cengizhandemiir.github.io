@@ -1,6 +1,6 @@
 # Türkçe karakterler ve ensure_ascii
 
-Source: https://cengizhandemiir.github.io/notes/ensure-ascii/
+Source: https://cengizhandemir.dev/notes/ensure-ascii/
 
 Not · 17 Kasım 2026
 
@@ -38,6 +38,6 @@ Tek gerçek risk, eşi olmayan bir vekil karakterdi (lone surrogate). Kaçışl�
 
 Eski belgeler için ayrı bir taşıma gerekmedi. Rapor dizini yalnızca yaklaşık 18–21 gün geriye gidiyor, kaçışlı belgeler bu süre içinde kendiliğinden düşüyor.
 
-Aynı haftaki arama işinin tamamı [Report search in 300 ms](https://cengizhandemiir.github.io/work/report-search/) yazısında (İngilizce).
+Aynı haftaki arama işinin tamamı [Report search in 300 ms](https://cengizhandemir.dev/work/report-search/) yazısında (İngilizce).
 
-[Tüm notlar](https://cengizhandemiir.github.io/notes/)
+[Tüm notlar](https://cengizhandemir.dev/notes/)

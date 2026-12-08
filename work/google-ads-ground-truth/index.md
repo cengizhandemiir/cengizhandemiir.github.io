@@ -1,6 +1,6 @@
 # Agent answers that match the account
 
-Source: https://cengizhandemiir.github.io/work/google-ads-ground-truth/
+Source: https://cengizhandemir.dev/work/google-ads-ground-truth/
 
 The AI assistant writes its own Google Ads queries. 15% of them failed, and some of the ones that worked answered a different question. I checked both against counts I made myself.
 
@@ -76,4 +76,4 @@ That live test found one more: shared negative lists were counted through campai
 
 Check the numbers, not only the query, before the merge. The first version of the retry passed every check I ran, because those checks counted queries that succeeded. Only a sum I made myself showed that a valid query was answering a different question, and the prompt rule that caused it was mine.
 
-[All write-ups](https://cengizhandemiir.github.io/work/)
+[All write-ups](https://cengizhandemir.dev/work/)

@@ -1,6 +1,6 @@
 # Testing a live-data chat, one fix per finding
 
-Source: https://cengizhandemiir.github.io/work/expert-test-round/
+Source: https://cengizhandemir.dev/work/expert-test-round/
 
 I tested an AI assistant that answers from live ad and analytics APIs the way customers ask it. Money came back 100× too high, and a “last 7 days” had eight. Each finding got its own fix, measured on the same questions.
 
@@ -81,8 +81,8 @@ Now the server counts Turkish and English words and names the language for the m
 
 ## What I got wrong
 
-One rule from this round was wrong. To stop a Google Ads error alert, I told the model to select `campaign.status` whenever it filters on it. A week later it turned out to split product rankings by campaign. The next round, [Agent answers that match the account](https://cengizhandemiir.github.io/work/google-ads-ground-truth/), found that with counts I made myself.
+One rule from this round was wrong. To stop a Google Ads error alert, I told the model to select `campaign.status` whenever it filters on it. A week later it turned out to split product rankings by campaign. The next round, [Agent answers that match the account](https://cengizhandemir.dev/work/google-ads-ground-truth/), found that with counts I made myself.
 
 That is also this grader’s limit. It compared each answer with the tool results it was given, so it caught a wrong sum, but not a valid query that answered a different question. The eval harness also stayed outside the repo; the next round used a replay harness against independent ground truth instead.
 
-[All write-ups](https://cengizhandemiir.github.io/work/)
+[All write-ups](https://cengizhandemir.dev/work/)

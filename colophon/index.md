@@ -1,6 +1,6 @@
 # Colophon
 
-Source: https://cengizhandemiir.github.io/colophon/
+Source: https://cengizhandemir.dev/colophon/
 
 Static HTML, one stylesheet and a few small scripts. No build step, no cookies and nothing loaded from another site.
 
@@ -10,7 +10,7 @@ A sticky header, wide bands with a label column on the home page, and a single c
 
 ## Type
 
-Headings and text are set in Archivo, a variable grotesque whose width axis lets the big headings run condensed. Labels and code are in IBM Plex Mono. Both are under the [SIL Open Font License](https://cengizhandemiir.github.io/assets/fonts/OFL.txt) and served from this site, cut down to Latin and Latin Extended so Turkish letters work. Tables and figures use tabular numerals so columns line up.
+Headings and text are set in Archivo, a variable grotesque whose width axis lets the big headings run condensed. Labels and code are in IBM Plex Mono. Both are under the [SIL Open Font License](https://cengizhandemir.dev/assets/fonts/OFL.txt) and served from this site, cut down to Latin and Latin Extended so Turkish letters work. Tables and figures use tabular numerals so columns line up.
 
 ## Colour
 
@@ -22,7 +22,7 @@ Headings rise word by word, sections fade in as they scroll into view, and pages
 
 ## The workshop
 
-The home page opens on a small 3D workshop built with [three.js](https://threejs.org): a robot drives between four stations, one for each stage of my path so far. Everything in it is made in code, with no models or textures. It loads only with WebGL 2, without reduced motion and without data saver. The button under the intro switches to a plain list, and the site remembers that choice. three.js is under the [MIT licence](https://cengizhandemiir.github.io/assets/vendor/three-LICENSE.txt).
+The home page opens on a small 3D workshop built with [three.js](https://threejs.org): a robot drives between four stations, one for each stage of my path so far. Everything in it is made in code, with no models or textures. It loads only with WebGL 2, without reduced motion and without data saver. The button under the intro switches to a plain list, and the site remembers that choice. three.js is under the [MIT licence](https://cengizhandemir.dev/assets/vendor/three-LICENSE.txt).
 
 ## Figures
 
@@ -34,7 +34,7 @@ One small script sets the theme, opens the menu on narrow screens, runs the reve
 
 ## For readers and programs
 
-Every page has a Markdown copy at `index.md` in the same folder, listed in [`/llms.txt`](https://cengizhandemiir.github.io/llms.txt). Notes are also in an [RSS feed](https://cengizhandemiir.github.io/feed.xml).
+Every page has a Markdown copy at `index.md` in the same folder, listed in [`/llms.txt`](https://cengizhandemir.dev/llms.txt). Notes are also in an [RSS feed](https://cengizhandemir.dev/feed.xml).
 
 ## Hosting
 

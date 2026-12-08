@@ -1,6 +1,6 @@
 # The string `"[]"` is truthy
 
-Source: https://cengizhandemiir.github.io/notes/empty-list-is-truthy/
+Source: https://cengizhandemir.dev/notes/empty-list-is-truthy/
 
 Note · 15 October 2026
 
@@ -35,7 +35,7 @@ An empty list is falsy. Its JSON encoding is a two-character string, and a non-e
 
 ## The number that gave it away
 
-I found it while working out why our insight worker logged so many failures; [the rest of that clean-up](https://cengizhandemiir.github.io/work/real-errors/) is a longer story. On 1 October 2026, accounts without an active data source produced 5.3% of all the reports that day. All but 0.02% of their insight results failed, and the few that passed were the same table with a zero in every cell.
+I found it while working out why our insight worker logged so many failures; [the rest of that clean-up](https://cengizhandemir.dev/work/real-errors/) is a longer story. On 1 October 2026, accounts without an active data source produced 5.3% of all the reports that day. All but 0.02% of their insight results failed, and the few that passed were the same table with a zero in every cell.
 
 ## Fixing the condition was not enough
 
@@ -63,4 +63,4 @@ The check now runs on the list, before it is encoded and before the task is mark
 
 Two habits I kept. Test emptiness on the value, never on its serialised form. And when a guard has never fired, read what it does when it fires before you fix its condition.
 
-[All notes](https://cengizhandemiir.github.io/notes/)
+[All notes](https://cengizhandemir.dev/notes/)

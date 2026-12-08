@@ -1,6 +1,6 @@
 # The Meta SDK reads report results 25 rows at a time
 
-Source: https://cengizhandemiir.github.io/notes/meta-sdk-25-rows/
+Source: https://cengizhandemir.dev/notes/meta-sdk-25-rows/
 
 Note · 9 October 2026
 
@@ -31,6 +31,6 @@ I found this on my second try. After the first deploy, a heavy product query too
 
 That was not what happened. The long waits were on the fallback path, reading report results 25 rows at a time. I edited the first pull request’s description and the ticket comment with a visible correction note, so nobody would trust the wrong cause later, and fixed the page size in a second pull request. The timeout stayed; it was harmless.
 
-The full story of that week, with the queue times and the fleet numbers, is in [Meta reports, from minutes to seconds](https://cengizhandemiir.github.io/work/meta-reports/).
+The full story of that week, with the queue times and the fleet numbers, is in [Meta reports, from minutes to seconds](https://cengizhandemir.dev/work/meta-reports/).
 
-[All notes](https://cengizhandemiir.github.io/notes/)
+[All notes](https://cengizhandemir.dev/notes/)

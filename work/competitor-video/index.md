@@ -1,6 +1,6 @@
 # Competitor video ads that play
 
-Source: https://cengizhandemiir.github.io/work/competitor-video/
+Source: https://cengizhandemir.dev/work/competitor-video/
 
 Measuring the video links first made the feature about ten lines. Three weeks later a CDN header stopped the videos in the browser, and a stalled nightly crawl let other links expire.
 
@@ -40,7 +40,7 @@ Three weeks later, videos stopped opening. More and more Ad Library links carrie
 
 For those links, the CDN’s regional host answered with a `302` that carried `Cross-Origin-Resource-Policy: same-origin`. Chrome blocked it (`ERR_BLOCKED_BY_RESPONSE.NotSameOrigin`), and the `<video>` element reported error code 4, which reads like a format problem.
 
-> The mechanism is in a separate note: [curl does not send Sec-Fetch headers](https://cengizhandemiir.github.io/notes/curl-sec-fetch/).
+> The mechanism is in a separate note: [curl does not send Sec-Fetch headers](https://cengizhandemir.dev/notes/curl-sec-fetch/).
 
 The same link fetched with curl returned `206`. curl sends no `Sec-Fetch` headers and does not enforce the policy, so a curl test could not catch this.
 
@@ -78,4 +78,4 @@ Before opening the pull request I ran the real nightly job against a local datab
 
 In October, after shipping a “crawl now” button in our admin panel, I noted that its queue had no ordering, so one large page delayed the pages behind it. I wrote it down as a note. A month later the nightly job stalled behind the same kind of ordering. When I find an ordering problem like that in one job, I now check every job that walks the same list of pages.
 
-[All write-ups](https://cengizhandemiir.github.io/work/)
+[All write-ups](https://cengizhandemir.dev/work/)

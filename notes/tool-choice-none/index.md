@@ -1,6 +1,6 @@
 # `tool_choice: none` is not an answer
 
-Source: https://cengizhandemiir.github.io/notes/tool-choice-none/
+Source: https://cengizhandemir.dev/notes/tool-choice-none/
 
 Note · 17 November 2026
 
@@ -40,4 +40,4 @@ Two more cases behaved the same way. An alert run with a structured output schem
 
 The step limit in production is fixed at 8, and saved turns do not record how many steps they took, so I could not force this path live. It runs only when a real chat needs more than 8 steps. The evidence is the replays.
 
-[All notes](https://cengizhandemiir.github.io/notes/)
+[All notes](https://cengizhandemir.dev/notes/)

@@ -1,6 +1,6 @@
 # Report search in 300 ms
 
-Source: https://cengizhandemiir.github.io/work/report-search/
+Source: https://cengizhandemir.dev/work/report-search/
 
 The AI assistant’s search tool waited ten seconds on every call, then quietly searched report titles instead. Searching inside report tables had never worked in production.
 
@@ -37,13 +37,13 @@ The cost was one clause: a leading wildcard over the field that holds the tables
 
 > In production this tool took 0.05–5.3 s, median 0.27 s; big packages paid 1–5 s per call. The 10 s timeout showed up only in my replays from a laptop.
 
-A second tool lists a report’s tables by name, type and row count. To get those three values it pulled the whole tables field: 24.8 MB for one report package of 18 insights. The cluster answered in 0.02–0.06 s, the first byte arrived within 0.26 s, and everything after that was transfer. Our Elasticsearch endpoint [ignored `Accept-Encoding: gzip`](https://cengizhandemiir.github.io/notes/elasticsearch-gzip/), and the tables compress only 2.9–3.5× anyway.
+A second tool lists a report’s tables by name, type and row count. To get those three values it pulled the whole tables field: 24.8 MB for one report package of 18 insights. The cluster answered in 0.02–0.06 s, the first byte arrived within 0.26 s, and everything after that was transfer. Our Elasticsearch endpoint [ignored `Accept-Encoding: gzip`](https://cengizhandemir.dev/notes/elasticsearch-gzip/), and the tables compress only 2.9–3.5× anyway.
 
 I replaced the field with a Painless `script_fields` script that returns `[name, type, rows]` per table, computed inside the cluster. It splits the JSON string on table boundaries and counts rows by their delimiters, so key order does not matter. In a read-only probe it returned in 0.05–0.29 s, where the full documents took up to 14 s. Run through the real code on live data, it matched the Python row counts on 220 insights and 389 tables with 0 mismatches.
 
 ### Turkish letters
 
-About 51% of documents stored their tables with Turkish letters as JSON escapes. `Kişisel` was written as `Ki\u015fisel`, which the analyzer splits into `ki` and `u015fisel`, so no table word with ş, ı, ğ, ü, ö or ç could match. The cause was Python’s `json.dumps` default, `ensure_ascii=True`, in three writers; nobody had chosen it. I set `ensure_ascii=False` in all three ([a short note on it, in Turkish](https://cengizhandemiir.github.io/notes/ensure-ascii/)). Nothing depended on the escaped form: every reader parses the JSON, and the MongoDB copy already held raw Unicode. Before shipping, I replayed a real document through the edited writer and checked that its rows were equal after parsing.
+About 51% of documents stored their tables with Turkish letters as JSON escapes. `Kişisel` was written as `Ki\u015fisel`, which the analyzer splits into `ki` and `u015fisel`, so no table word with ş, ı, ğ, ü, ö or ç could match. The cause was Python’s `json.dumps` default, `ensure_ascii=True`, in three writers; nobody had chosen it. I set `ensure_ascii=False` in all three ([a short note on it, in Turkish](https://cengizhandemir.dev/notes/ensure-ascii/)). Nothing depended on the escaped form: every reader parses the JSON, and the MongoDB copy already held raw Unicode. Before shipping, I replayed a real document through the edited writer and checked that its rows were equal after parsing.
 
 ## Proving it
 
@@ -77,4 +77,4 @@ For the listing, a longer client timeout was a one-line option, but it would onl
 
 In my replays the listing tool also hit the ten-second timeout and looked like the search problem. One was query cost, the other payload. Before I blame Elasticsearch now, I put four numbers side by side: the engine’s `took`, the time to first byte, the wall time and the response bytes. If `took` is small and the bytes are large, the engine is not the problem.
 
-[All write-ups](https://cengizhandemiir.github.io/work/)
+[All write-ups](https://cengizhandemir.dev/work/)

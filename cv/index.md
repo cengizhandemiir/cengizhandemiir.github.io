@@ -1,6 +1,6 @@
 # CV
 
-Source: https://cengizhandemiir.github.io/cv/
+Source: https://cengizhandemir.dev/cv/
 
 Software engineer in Istanbul. Python services, LLM agents and how to check their answers, and the ad-platform APIs underneath.
 
@@ -19,13 +19,13 @@ Software engineer in Istanbul. Python services, LLM agents and how to check thei
 
 ## How I work
 
-- Measure before changing, on real data and read-only. The [Meta work](https://cengizhandemiir.github.io/work/meta-reports/) started with a profiler, which ruled out rate limits at 0.04% of the allowance.
-- Check answers against an independent count, not against the model’s own output. A “top 10 products” answer was checked against my own sum of 64,510 rows ([write-up](https://cengizhandemiir.github.io/work/google-ads-ground-truth/)).
+- Measure before changing, on real data and read-only. The [Meta work](https://cengizhandemir.dev/work/meta-reports/) started with a profiler, which ruled out rate limits at 0.04% of the allowance.
+- Check answers against an independent count, not against the model’s own output. A “top 10 products” answer was checked against my own sum of 64,510 rows ([write-up](https://cengizhandemir.dev/work/google-ads-ground-truth/)).
 - Replay real conversations before merging, not after deploying, and prove that a faster path returns the same tables.
 - Keep the diff small, tests included. The fix for empty answers was two lines changed and one test.
 - Keep contracts backward compatible: optional fields and a new status field instead of a changed meaning.
 - Write down the trade-off, and correct my own mistakes in the open. When a merged pull request named the wrong cause, I edited it and the ticket with a visible correction.
-- Park work when the numbers say no, as with a switch to newer models that the measurements did not support ([write-up](https://cengizhandemiir.github.io/work/choosing-the-model/)).
+- Park work when the numbers say no, as with a switch to newer models that the measurements did not support ([write-up](https://cengizhandemir.dev/work/choosing-the-model/)).
 
 ## Skills
 

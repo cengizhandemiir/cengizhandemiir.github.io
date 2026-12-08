@@ -1,6 +1,6 @@
 # Which of a day’s errors were real
 
-Source: https://cengizhandemiir.github.io/work/real-errors/
+Source: https://cengizhandemir.dev/work/real-errors/
 
 One day of our insight worker’s failure log, sorted by who could fix each error: over half were the customer’s, a quarter were noise, some hid real breakage, and one guard had never fired.
 
@@ -53,7 +53,7 @@ The upper bound was 93% fewer of those calls. Before merging, 21 of 21 logic cas
 
 ## A guard that never fired
 
-The task runner that feeds the worker was meant to skip accounts without an active datasource. It checked the list after encoding it as JSON, and the string `"[]"` is truthy, so the guard never fired. Those accounts produced 5.3% of all daily reports, and 99.98% of their results failed. The trap itself has [its own note](https://cengizhandemiir.github.io/notes/empty-list-is-truthy/).
+The task runner that feeds the worker was meant to skip accounts without an active datasource. It checked the list after encoding it as JSON, and the string `"[]"` is truthy, so the guard never fired. Those accounts produced 5.3% of all daily reports, and 99.98% of their results failed. The trap itself has [its own note](https://cengizhandemir.dev/notes/empty-list-is-truthy/).
 
 Changing only the condition would have been worse. The guard used `return` inside the task loop, so the first such account would have ended the whole run, as a test with two real tasks showed. And it ran after the task was marked in progress, a state the scheduler never picks up again. The fix checks the list before both and uses `continue`: five lines.
 
@@ -83,4 +83,4 @@ The task runner did not move. Its fix had merged, but its Lambda had not changed
 - I did not skip calls on the stored token expiry: 39% of tokens that passed a live check had an expiry date in the past.
 - The worker cannot fix a revoked token. More than half of the broken runs keep failing until the customer reconnects; they are now reported as the customer’s.
 
-[All write-ups](https://cengizhandemiir.github.io/work/)
+[All write-ups](https://cengizhandemir.dev/work/)

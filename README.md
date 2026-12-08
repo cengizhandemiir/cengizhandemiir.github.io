@@ -1,6 +1,6 @@
 # cengizhandemiir.github.io
 
-Personal site of Cengizhan Demir, software engineer in Istanbul. Live at https://cengizhandemiir.github.io.
+Personal site of Cengizhan Demir, software engineer in Istanbul. Live at https://cengizhandemir.dev.
 
 Plain HTML, one stylesheet and a few small scripts, served by GitHub Pages as they are. No framework, no build step.
 

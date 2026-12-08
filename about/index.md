@@ -1,6 +1,6 @@
 # From a denim workshop to agents that show their work.
 
-Source: https://cengizhandemiir.github.io/about/
+Source: https://cengizhandemir.dev/about/
 
 I’m Cengizhan, a software engineer in Istanbul. At [heybooster](https://www.heybooster.ai/) I work on an LLM agent that answers marketers’ questions from their own Google Ads, Meta and GA4 accounts, the worker that fetches that data on a schedule, and a crawler that collects competitors’ ads every night.
 
@@ -28,8 +28,8 @@ Most of what I write here is about that: one change, the number before, the numb
 - Write down the trade-off, and correct my own mistakes in the open.
 - Park work when the numbers say no.
 
-The [CV](https://cengizhandemiir.github.io/cv/) has an example for each. [How I work with coding agents](https://cengizhandemiir.github.io/ai/) shows the same habits when an agent writes the code.
+The [CV](https://cengizhandemir.dev/cv/) has an example for each. [How I work with coding agents](https://cengizhandemir.dev/ai/) shows the same habits when an agent writes the code.
 
 ## Elsewhere
 
-[Write-ups →](https://cengizhandemiir.github.io/work/) · [CV](https://cengizhandemiir.github.io/cv/) · [GitHub](https://github.com/cengizhandemiir) · [LinkedIn](https://www.linkedin.com/in/cengizhandemir/)
+[Write-ups →](https://cengizhandemir.dev/work/) · [CV](https://cengizhandemir.dev/cv/) · [GitHub](https://github.com/cengizhandemiir) · [LinkedIn](https://www.linkedin.com/in/cengizhandemir/)

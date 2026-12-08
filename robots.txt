@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://cengizhandemiir.github.io/sitemap.xml
+Sitemap: https://cengizhandemir.dev/sitemap.xml

@@ -1,6 +1,6 @@
 # Choosing the model by measurement
 
-Source: https://cengizhandemiir.github.io/work/choosing-the-model/
+Source: https://cengizhandemir.dev/work/choosing-the-model/
 
 After a provider migration, our scheduled AI alerts ran on a non-reasoning model and missed the rows they were written to find. Prompt tweaks reached 2/5. A reasoning model reached 5/5.
 
@@ -78,4 +78,4 @@ Both newer models sent the whole final answer in one burst at the end of the req
 
 Lowering the reasoning effort barely changed latency. With no clear win until the burst is fixed, I parked the switch.
 
-[All write-ups](https://cengizhandemiir.github.io/work/)
+[All write-ups](https://cengizhandemir.dev/work/)

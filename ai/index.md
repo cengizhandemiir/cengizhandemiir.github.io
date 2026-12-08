@@ -1,6 +1,6 @@
 # How I work with coding agents
 
-Source: https://cengizhandemiir.github.io/ai/
+Source: https://cengizhandemir.dev/ai/
 
 A coding agent now writes much of my code at Heybooster. This page is how I keep that honest: what I hand over, how I check what comes back, and what stays with me.
 
@@ -26,13 +26,13 @@ A small pytest plugin points the test suite at a local MongoDB and Redis, so run
 
 A 200 is not a test. Every number a user would see gets checked against one I computed another way: paginated API queries with no cap, an independent query at campaign level, or pandas over a sheet. That is how I found that my own retry was splitting each product into one row per campaign: a “top 10 products” answer shared 3 of its 10 products with the truth. After the fix, the same question matched my own sum over 64,510 rows.
 
-The whole story is in [Agent answers that match the account](https://cengizhandemiir.github.io/work/google-ads-ground-truth/).
+The whole story is in [Agent answers that match the account](https://cengizhandemir.dev/work/google-ads-ground-truth/).
 
 ## Grading, then reading
 
 Some answers are not one number. For those, a stronger model grades each answer on five points: are the numbers right; are the metric, scope and dates right; does it warn where it should; does it say what it could not do; does it do the job. Cheap checks run beside it: a token leaked into the answer, rows from another account, raw field names, a reply in the wrong language. I read every flagged answer myself.
 
-In one round on a chat over live ad APIs, with seven marketer personas drawn from real customer questions, cases passing every check went from 3 of 15 to 6 of 15, and failed checks from 25 to 10. One of the fixes was money shown 100 times too high: [Testing a live-data chat, one fix per finding](https://cengizhandemiir.github.io/work/expert-test-round/).
+In one round on a chat over live ad APIs, with seven marketer personas drawn from real customer questions, cases passing every check went from 3 of 15 to 6 of 15, and failed checks from 25 to 10. One of the fixes was money shown 100 times too high: [Testing a live-data chat, one fix per finding](https://cengizhandemir.dev/work/expert-test-round/).
 
 ## Small samples, fixed limits
 
@@ -49,7 +49,7 @@ Measurements stopped four ideas:
 - **Code-mode tool calling:** right on 28 of 28 runs, but slower on easy questions.
 - **A newer chat model** that sent its whole answer in one burst at the end, so it felt slower even when it was not.
 
-The longest of these is [Choosing the model by measurement](https://cengizhandemiir.github.io/work/choosing-the-model/).
+The longest of these is [Choosing the model by measurement](https://cengizhandemir.dev/work/choosing-the-model/).
 
 ## What stays with me
 
@@ -67,4 +67,4 @@ The agent works to my rules: the smallest change that fixes the problem, with te
 
 The agent keeps short notes across sessions, one fact each, about 130 of them since August. Its mistakes go in them too. Once a branch that was missing a check created three test chats in production. They were deleted on my word, and the deletion was verified.
 
-Every write-up on this site went through this loop. [Read the write-ups](https://cengizhandemiir.github.io/work/).
+Every write-up on this site went through this loop. [Read the write-ups](https://cengizhandemir.dev/work/).

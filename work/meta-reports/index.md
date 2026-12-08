@@ -1,6 +1,6 @@
 # Meta reports, from minutes to seconds
 
-Source: https://cengizhandemiir.github.io/work/meta-reports/
+Source: https://cengizhandemir.dev/work/meta-reports/
 
 Every Meta query in our insight worker ran as an asynchronous report job, and paid Meta’s queue twice per report. Most of them did not need to.
 
@@ -85,4 +85,4 @@ The fix retries the lookup as a report job, fetches a single page sorted by spen
 
 Profile every leg of the path, including reading results. I had measured the queue and the synchronous call carefully, and the 25-row pages hid behind an explanation that sounded right.
 
-[All write-ups](https://cengizhandemiir.github.io/work/)
+[All write-ups](https://cengizhandemir.dev/work/)

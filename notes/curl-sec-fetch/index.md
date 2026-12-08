@@ -1,6 +1,6 @@
 # curl does not send Sec-Fetch headers
 
-Source: https://cengizhandemiir.github.io/notes/curl-sec-fetch/
+Source: https://cengizhandemir.dev/notes/curl-sec-fetch/
 
 Note · 25 November 2026
 
@@ -46,6 +46,6 @@ Access-Control-Allow-Origin: *
 
 So the API now serves each stored link from that host directly. In real Chrome, links with the new query parameter went from 0/56 to 56/56 playing, and links without it played 28/28 before and after. The share of links with that parameter had been about 1–10% until 24 November, then 48% on the 25th and 53% the day after.
 
-The whole story, including a nightly crawl that had stopped finishing, is in [Competitor video ads that play](https://cengizhandemiir.github.io/work/competitor-video/).
+The whole story, including a nightly crawl that had stopped finishing, is in [Competitor video ads that play](https://cengizhandemir.dev/work/competitor-video/).
 
-[All notes](https://cengizhandemiir.github.io/notes/)
+[All notes](https://cengizhandemir.dev/notes/)

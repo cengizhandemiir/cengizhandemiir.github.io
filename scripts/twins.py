@@ -12,7 +12,7 @@ from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 
-SITE = "https://cengizhandemiir.github.io"
+SITE = "https://cengizhandemir.dev"
 ROOT = Path(__file__).resolve().parent.parent
 VOID = {"meta", "link", "img", "br", "hr", "input", "source"}
 SKIP = ("_drafts", "scripts", "node_modules")

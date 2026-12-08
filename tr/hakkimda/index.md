@@ -1,6 +1,6 @@
 # Kot atölyesinden, işini gösteren ajanlara.
 
-Source: https://cengizhandemiir.github.io/tr/hakkimda/
+Source: https://cengizhandemir.dev/tr/hakkimda/
 
 Ben Cengizhan, İstanbul’da yazılım mühendisiyim. [heybooster](https://www.heybooster.ai/)’da pazarlamacıların sorularını kendi Google Ads, Meta ve GA4 hesaplarından yanıtlayan bir LLM ajanı, bu verileri zamanlanmış olarak çeken arka plan servisi ve rakip reklamlarını her gece toplayan bir tarayıcı üzerinde çalışıyorum.
 
@@ -28,8 +28,8 @@ Burada yazdıklarımın çoğu bununla ilgili: tek bir değişiklik, önceki say
 - Ödünleşimi yazarım ve kendi hatalarımı açıkça düzeltirim.
 - Sayılar hayır dediğinde işi rafa kaldırırım.
 
-Her birinin bir örneği [özgeçmişte](https://cengizhandemiir.github.io/cv/). Kodu bir ajan yazarken aynı alışkanlıkların nasıl işlediği [Kodlama ajanlarıyla nasıl çalışıyorum](https://cengizhandemiir.github.io/tr/yapay-zeka/) sayfasında.
+Her birinin bir örneği [özgeçmişte](https://cengizhandemir.dev/cv/). Kodu bir ajan yazarken aynı alışkanlıkların nasıl işlediği [Kodlama ajanlarıyla nasıl çalışıyorum](https://cengizhandemir.dev/tr/yapay-zeka/) sayfasında.
 
 ## Başka yerlerde
 
-[Yazılar →](https://cengizhandemiir.github.io/work/) · [Özgeçmiş](https://cengizhandemiir.github.io/cv/) · [GitHub](https://github.com/cengizhandemiir) · [LinkedIn](https://www.linkedin.com/in/cengizhandemir/)
+[Yazılar →](https://cengizhandemir.dev/work/) · [Özgeçmiş](https://cengizhandemir.dev/cv/) · [GitHub](https://github.com/cengizhandemiir) · [LinkedIn](https://www.linkedin.com/in/cengizhandemir/)

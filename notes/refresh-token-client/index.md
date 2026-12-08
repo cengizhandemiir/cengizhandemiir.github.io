@@ -1,6 +1,6 @@
 # A Google refresh token refreshes only with the client that issued it
 
-Source: https://cengizhandemiir.github.io/notes/refresh-token-client/
+Source: https://cengizhandemir.dev/notes/refresh-token-client/
 
 Note · 24 November 2026
 
@@ -46,4 +46,4 @@ Search Console now refreshes through the same path as the other Google sources, 
 
 This is OAuth 2.0 itself, not a Google quirk: section 6 of RFC 6749 tells the server to check that a refresh token was issued to the client that presents it. If a system has more than one OAuth client, store which one issued each token next to the token, and refresh with that one. A hard-coded client ID in refresh code breaks the day a second client exists.
 
-[All notes](https://cengizhandemiir.github.io/notes/)
+[All notes](https://cengizhandemir.dev/notes/)

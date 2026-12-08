@@ -1,6 +1,6 @@
 # Cengizhan Demir.
 
-Source: https://cengizhandemiir.github.io/tr/
+Source: https://cengizhandemir.dev/tr/
 
 [heybooster](https://www.heybooster.ai/)’da yazılım mühendisiyim. Pazarlamacıların sorularını canlı reklam hesaplarından yanıtlayan LLM ajanını, arkasındaki veri hatlarını ve rakip reklamlarını toplayan tarayıcıyı geliştiriyorum. Sonra ajanı kendi yaptığım sayımlarla kontrol ediyorum.
 
@@ -10,25 +10,25 @@ Source: https://cengizhandemiir.github.io/tr/
 4. Python backend
 5. LLM ajanları
 
-[Yazıları oku →](https://cengizhandemiir.github.io/work/) · [Hakkımda](https://cengizhandemiir.github.io/tr/hakkimda/)
+[Yazıları oku →](https://cengizhandemir.dev/work/) · [Hakkımda](https://cengizhandemir.dev/tr/hakkimda/)
 
-- **[Atölye](https://cengizhandemiir.github.io/tr/hakkimda/)** (2017–22): Mekatronik okurken bir kot yıkama atölyesi işlettim; yanında CNC atölyeleri ve üniversitenin elektrikli araç takımı.
-- **[Test tezgâhı](https://cengizhandemiir.github.io/cv/)** (2023–24): QA mühendisi: Playwright ve Selenium ile uçtan uca test takımları. Mutlu yola asla güvenme.
-- **[Sunucu odası](https://cengizhandemiir.github.io/work/)** (2023–bugün): Python servisleri, reklam platformu API’leri üzerinde zamanlanmış veri hatları, gece çalışan bir tarayıcı.
+- **[Atölye](https://cengizhandemir.dev/tr/hakkimda/)** (2017–22): Mekatronik okurken bir kot yıkama atölyesi işlettim; yanında CNC atölyeleri ve üniversitenin elektrikli araç takımı.
+- **[Test tezgâhı](https://cengizhandemir.dev/cv/)** (2023–24): QA mühendisi: Playwright ve Selenium ile uçtan uca test takımları. Mutlu yola asla güvenme.
+- **[Sunucu odası](https://cengizhandemir.dev/work/)** (2023–bugün): Python servisleri, reklam platformu API’leri üzerinde zamanlanmış veri hatları, gece çalışan bir tarayıcı.
 - **[Ajan konsolu](#trace)** (bugün): Canlı reklam hesapları üzerinde soru yanıtlayan, bağımsız bir sayımla kontrol edilen bir LLM ajanı.
 
 ## Önce ve sonra ölçüldü.
 
 Her yazı üretimdeki bir sayıyla başlar, değişiklikten sonra aynı sayıyla biter. Yazılar İngilizce.
 
-- [Dört dakikalık turda kaybolmayan cevaplar](https://cengizhandemiir.github.io/work/long-turns/): 269 sn’de kayıp → kaydediliyor (Kas 2026)
-- [300 ms’de rapor araması](https://cengizhandemiir.github.io/work/report-search/): 10,1 sn → 298 ms (Kas 2026)
-- [Hesapla birebir tutan ajan cevapları](https://cengizhandemiir.github.io/work/google-ads-ground-truth/): %15 hatalı → %8 (Kas 2026)
-- [Oynayan rakip video reklamları](https://cengizhandemiir.github.io/work/competitor-video/): %53 bozuk → 130/130 oynuyor (Kas 2026)
-- [Meta raporları: dakikalardan saniyelere](https://cengizhandemiir.github.io/work/meta-reports/): 226 sn → 29 sn (Eki 2026)
-- [Modeli ölçerek seçmek](https://cengizhandemiir.github.io/work/choosing-the-model/): 2/5 → 5/5 (Eki 2026)
+- [Dört dakikalık turda kaybolmayan cevaplar](https://cengizhandemir.dev/work/long-turns/): 269 sn’de kayıp → kaydediliyor (Kas 2026)
+- [300 ms’de rapor araması](https://cengizhandemir.dev/work/report-search/): 10,1 sn → 298 ms (Kas 2026)
+- [Hesapla birebir tutan ajan cevapları](https://cengizhandemir.dev/work/google-ads-ground-truth/): %15 hatalı → %8 (Kas 2026)
+- [Oynayan rakip video reklamları](https://cengizhandemir.dev/work/competitor-video/): %53 bozuk → 130/130 oynuyor (Kas 2026)
+- [Meta raporları: dakikalardan saniyelere](https://cengizhandemir.dev/work/meta-reports/): 226 sn → 29 sn (Eki 2026)
+- [Modeli ölçerek seçmek](https://cengizhandemir.dev/work/choosing-the-model/): 2/5 → 5/5 (Eki 2026)
 
-[Tüm yazılar →](https://cengizhandemiir.github.io/work/)
+[Tüm yazılar →](https://cengizhandemir.dev/work/)
 
 ## Bir soru, on iki adım.
 
@@ -55,15 +55,15 @@ Pazarlamacının sorusuyla cevap arasında olanlar: ajan plan yapıp sorgu yazar
 
 Mekatronik okurken bir kot yıkama atölyesi işlettim. CNC atölyeleri ve üniversitenin elektrikli araç takımından sonra yazılıma QA üzerinden geldim; işim bir şeylerin nerede kırıldığını bulmaktı. Bugün bir LLM ajanı geliştiriyorum ve cevaplarına test sonuçlarına davrandığım gibi davranıyorum: kendi saydığım bir şeyle karşılaştırıyorum.
 
-[Uzun hikâye →](https://cengizhandemiir.github.io/tr/hakkimda/)
+[Uzun hikâye →](https://cengizhandemir.dev/tr/hakkimda/)
 
 ## Kısa notlar, her biri tek bir hata.
 
-- 26 Kas 2026: [Python’s casefold and the Turkish İ](https://cengizhandemiir.github.io/notes/turkish-dotted-i/) EN
-- 25 Kas 2026: [curl does not send Sec-Fetch headers](https://cengizhandemiir.github.io/notes/curl-sec-fetch/) EN
-- 24 Kas 2026: [A Google refresh token refreshes only with the client that issued it](https://cengizhandemiir.github.io/notes/refresh-token-client/) EN
-- 17 Kas 2026: [Elasticsearch ignored our gzip](https://cengizhandemiir.github.io/notes/elasticsearch-gzip/) EN
-- 17 Kas 2026: [Türkçe karakterler ve ensure_ascii](https://cengizhandemiir.github.io/notes/ensure-ascii/)
-- 17 Kas 2026: [`tool_choice: none` is not an answer](https://cengizhandemiir.github.io/notes/tool-choice-none/) EN
+- 26 Kas 2026: [Python’s casefold and the Turkish İ](https://cengizhandemir.dev/notes/turkish-dotted-i/) EN
+- 25 Kas 2026: [curl does not send Sec-Fetch headers](https://cengizhandemir.dev/notes/curl-sec-fetch/) EN
+- 24 Kas 2026: [A Google refresh token refreshes only with the client that issued it](https://cengizhandemir.dev/notes/refresh-token-client/) EN
+- 17 Kas 2026: [Elasticsearch ignored our gzip](https://cengizhandemir.dev/notes/elasticsearch-gzip/) EN
+- 17 Kas 2026: [Türkçe karakterler ve ensure_ascii](https://cengizhandemir.dev/notes/ensure-ascii/)
+- 17 Kas 2026: [`tool_choice: none` is not an answer](https://cengizhandemir.dev/notes/tool-choice-none/) EN
 
-[Tüm notlar →](https://cengizhandemiir.github.io/notes/)
+[Tüm notlar →](https://cengizhandemir.dev/notes/)
