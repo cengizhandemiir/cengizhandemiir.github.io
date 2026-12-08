@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV — Cengizhan Demir</title>
+<meta name="description" content="Software engineer at Heybooster since 2024, QA engineer there from 2023. Python, FastAPI, MongoDB, Elasticsearch, AWS; LLM agents and their evaluation. B.Eng. Mechatronics, Bahçeşehir University.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/cv/">
+<link rel="alternate" type="text/markdown" href="/cv/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="CV — Cengizhan Demir">
+<meta property="og:description" content="Software engineer in Istanbul: Python, LLM agents and their evaluation, ad-platform APIs.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/cv/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/">Work</a></li>
+        <li style="--n:1"><a href="/notes/">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/" aria-current="page">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>CV</h1>
+        <p class="dek">Software engineer in Istanbul. Python services, LLM agents and how to check their answers, and the ad-platform APIs underneath.</p>
+      </header>
+
+      <h2>Experience</h2>
+      <dl class="cv">
+        <div><dt>2024–now</dt><dd>Backend developer, Heybooster<small>The LLM agent that answers questions from live ad accounts and its tools; the worker that runs scheduled insights over Google&nbsp;Ads, Meta and GA4; the competitor-ad crawler; integrations and the move of older endpoints to FastAPI. Remote.</small></dd></div>
+        <div><dt>2023–24</dt><dd>QA engineer, Heybooster<small>End-to-end suites in Selenium and Playwright for the app and the insight engine; bug reports on the engine’s results.</small></dd></div>
+        <div><dt>2023</dt><dd>Junior Python backend developer, forward2me<small>Flask services. Remote, February to June.</small></dd></div>
+        <div><dt>2022</dt><dd>Intern at two CNC machining shops<small>Milling and CNC.</small></dd></div>
+        <div><dt>2021–22</dt><dd>Mechanical team member, BAU Century Electromobile Team<small>A university electric-vehicle team.</small></dd></div>
+        <div><dt>2017–21</dt><dd>Owner and operator of a denim-washing workshop<small>While studying.</small></dd></div>
+      </dl>
+
+      <h2>Education</h2>
+      <dl class="cv">
+        <div><dt>2017–22</dt><dd>B.Eng. Mechatronics Engineering, Bahçeşehir University, Istanbul</dd></div>
+      </dl>
+
+      <h2>How I work</h2>
+      <ul>
+        <li>Measure before changing, on real data and read-only. The <a href="/work/meta-reports/">Meta work</a> started with a profiler, which ruled out rate limits at 0.04% of the allowance.</li>
+        <li>Check answers against an independent count, not against the model’s own output. A “top 10 products” answer was checked against my own sum of 64,510 rows (<a href="/work/google-ads-ground-truth/">write-up</a>).</li>
+        <li>Replay real conversations before merging, not after deploying, and prove that a faster path returns the same tables.</li>
+        <li>Keep the diff small, tests included. The fix for empty answers was two lines changed and one test.</li>
+        <li>Keep contracts backward compatible: optional fields and a new status field instead of a changed meaning.</li>
+        <li>Write down the trade-off, and correct my own mistakes in the open. When a merged pull request named the wrong cause, I edited it and the ticket with a visible correction.</li>
+        <li>Park work when the numbers say no, as with a switch to newer models that the measurements did not support (<a href="/work/choosing-the-model/">write-up</a>).</li>
+      </ul>
+
+      <h2>Skills</h2>
+      <dl class="cv">
+        <div><dt>Languages</dt><dd><ul class="pills"><li>Python</li><li>SQL</li><li>GAQL</li><li>JavaScript</li><li>TypeScript</li><li>Vue</li></ul><small>SQL on SQLite and BigQuery. JavaScript, TypeScript and Vue for reading code and small frontend changes.</small></dd></div>
+        <div><dt>Backend</dt><dd><ul class="pills"><li>FastAPI</li><li>Celery</li><li>Flask</li><li>Django admin</li><li>Server-sent events</li><li>REST API design</li></ul></dd></div>
+        <div><dt>Data</dt><dd><ul class="pills"><li>MongoDB</li><li>Elasticsearch</li><li>Redis</li></ul><small>MongoDB aggregations, indexes and optimistic locking; Elasticsearch query cost, script fields and aliases.</small></dd></div>
+        <div><dt>Cloud</dt><dd><ul class="pills"><li>AWS Lambda</li><li>SQS</li><li>ECS</li><li>CloudWatch Logs Insights</li><li>Azure Container Apps</li><li>Google BigQuery</li><li>Docker</li><li>GitHub Actions</li></ul></dd></div>
+        <div><dt>LLM systems</dt><dd><ul class="pills"><li>Tool-using agents</li><li>Model Context Protocol</li><li>Structured output</li><li><code>tool_choice</code> control</li><li>Step limits</li><li>Tool-result trimming</li><li>Evaluation against ground truth</li><li>Replay tests for prompt changes</li></ul></dd></div>
+        <div><dt>Ad APIs</dt><dd><ul class="pills"><li>Google Ads API</li><li>Meta Marketing API</li><li>GA4 Data API</li><li>Google Sheets API</li><li>Merchant Center</li><li>Search Console</li></ul></dd></div>
+        <div><dt>Testing</dt><dd><ul class="pills"><li>pytest</li><li>testcontainers</li><li><code>mypy --strict</code></li><li>ruff</li><li>import-linter</li><li>Playwright</li><li>Selenium</li></ul></dd></div>
+      </dl>
+
+      <p class="contact"><a class="btn" href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn <span class="arr" aria-hidden="true">→</span></a> <a class="btn quiet" href="https://github.com/cengizhandemiir">GitHub</a></p>
+    </article>
+  </main>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

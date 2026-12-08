@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colophon — Cengizhan Demir</title>
+<meta name="description" content="How this site is made: plain HTML and CSS, a few small scripts, a 3D workshop in three.js, self-hosted Archivo and IBM Plex Mono, figures in plain CSS, hosted on GitHub Pages.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/colophon/">
+<link rel="alternate" type="text/markdown" href="/colophon/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Colophon — Cengizhan Demir">
+<meta property="og:description" content="How this site is made.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/colophon/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/">Work</a></li>
+        <li style="--n:1"><a href="/notes/">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>Colophon</h1>
+        <p class="dek">Static HTML, one stylesheet and a few small scripts. No build step, no cookies and nothing loaded from another site.</p>
+      </header>
+
+      <h2>Layout</h2>
+      <p>A sticky header, wide bands with a label column on the home page, and a single column for the text with a table of contents beside each write-up on wide screens.</p>
+
+      <h2>Type</h2>
+      <p>Headings and text are set in Archivo, a variable grotesque whose width axis lets the big headings run condensed. Labels and code are in IBM Plex Mono. Both are under the <a href="/assets/fonts/OFL.txt">SIL Open Font License</a> and served from this site, cut down to Latin and Latin Extended so Turkish letters work. Tables and figures use tabular numerals so columns line up.</p>
+
+      <h2>Colour</h2>
+      <p>Off-white in light mode and near-black in dark mode, grey for “before” and one safety-orange accent for “after”, for links and for the robot. The theme follows the system unless you pick one in the header. The choice stays in this browser’s local storage and goes nowhere else.</p>
+
+      <h2>Motion</h2>
+      <p>Headings rise word by word, sections fade in as they scroll into view, and pages cross-fade with the browser’s view transitions. The intro plays once per visit. With reduced motion turned on, everything is simply there.</p>
+
+      <h2>The workshop</h2>
+      <p>The home page opens on a small 3D workshop built with <a href="https://threejs.org">three.js</a>: a robot drives between four stations, one for each stage of my path so far. Everything in it is made in code, with no models or textures. It loads only with WebGL&nbsp;2, without reduced motion and without data saver. The button under the intro switches to a plain list, and the site remembers that choice. three.js is under the <a href="/assets/vendor/three-LICENSE.txt">MIT licence</a>.</p>
+
+      <h2>Figures</h2>
+      <p>The charts in the write-ups are HTML and CSS: a row per measurement, a dot or bar positioned with a percentage. The log-scale positions are computed once with a short script and written into the page. The agent run on the home page is an SVG sequence diagram drawn from the list of steps beside it; the list is the content and reads the same without JavaScript. There is no chart library and no image to go out of date.</p>
+
+      <h2>JavaScript</h2>
+      <p>One small script sets the theme, opens the menu on narrow screens, runs the reveals and marks the current heading in the table of contents. The agent run, the workshop and three.js load only on the home page. Without JavaScript every page reads the same, in the system’s theme.</p>
+
+      <h2>For readers and programs</h2>
+      <p>Every page has a Markdown copy at <code>index.md</code> in the same folder, listed in <a href="/llms.txt"><code>/llms.txt</code></a>. Notes are also in an <a href="/feed.xml">RSS feed</a>.</p>
+
+      <h2>Hosting</h2>
+      <p>GitHub Pages serves the repository <a href="https://github.com/cengizhandemiir/cengizhandemiir.github.io">cengizhandemiir.github.io</a> as it is.</p>
+    </article>
+  </main>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

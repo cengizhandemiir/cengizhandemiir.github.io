@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About — Cengizhan Demir</title>
+<meta name="description" content="A software engineer in Istanbul who came to software from mechatronics and QA, and checks an LLM agent’s answers against counts he makes himself.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/about/">
+<link rel="alternate" hreflang="en" href="https://cengizhandemiir.github.io/about/">
+<link rel="alternate" hreflang="tr" href="https://cengizhandemiir.github.io/tr/hakkimda/">
+<link rel="alternate" type="text/markdown" href="/about/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="About — Cengizhan Demir">
+<meta property="og:description" content="A software engineer in Istanbul who came to software from mechatronics and QA, and checks an LLM agent’s answers against counts he makes himself.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/about/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/">Work</a></li>
+        <li style="--n:1"><a href="/notes/">Notes</a></li>
+        <li style="--n:2"><a href="/about/" aria-current="page">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/hakkimda/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/hakkimda/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+  <main id="main">
+    <article class="article story" data-intro>
+      <header>
+        <p class="kicker" data-reveal>About</p>
+        <h1 data-split>From a denim workshop to agents that show their work.</h1>
+      </header>
+      <figure class="portrait" data-reveal><img src="/assets/img/portrait.jpg" width="560" height="560" alt="Cengizhan Demir, smiling, in a grey jumper at an event"></figure>
+      <p class="lede" data-reveal>I’m Cengizhan, a software engineer in Istanbul. At <a class="hb" href="https://www.heybooster.ai/">heybooster</a> I work on an LLM agent that answers marketers’ questions from their own Google&nbsp;Ads, Meta and GA4 accounts, the worker that fetches that data on a schedule, and a crawler that collects competitors’ ads every night.</p>
+      <p data-reveal>I didn’t start in software. I studied mechatronics engineering, and for most of those years I also owned and ran a denim-washing workshop. Later I joined the university’s electric-vehicle team and interned at two CNC machining shops.</p>
+      <p data-reveal>I came to software through testing. As a QA engineer I wrote end-to-end suites in Selenium and Playwright, and the habit stayed: when the agent gives an answer, I want a number I counted myself to compare it with.</p>
+      <p data-reveal>Most of what I write here is about that: one change, the number before, the number after, and what I got wrong on the way.</p>
+
+      <h2>The path</h2>
+      <ol class="chain-big">
+        <li data-reveal style="--i:0"><span class="i">01</span><span class="y">2017–21</span><div><h3>A denim-washing workshop</h3><p>Owner and operator, while studying mechatronics engineering at Bahçeşehir University.</p></div></li>
+        <li data-reveal style="--i:1"><span class="i">02</span><span class="y">2021–22</span><div><h3>An electric-vehicle team</h3><p>Mechanical team member on the university’s electric-vehicle team; in 2022, internships at two CNC machining shops.</p></div></li>
+        <li data-reveal style="--i:2"><span class="i">03</span><span class="y">2023</span><div><h3>First Python job</h3><p>Flask services as a junior backend developer, remote, February to June.</p></div></li>
+        <li data-reveal style="--i:3"><span class="i">04</span><span class="y">2023–24</span><div><h3>QA engineer</h3><p>End-to-end suites in Selenium and Playwright for the app and the insight engine, and bug reports on the engine’s results.</p></div></li>
+        <li data-reveal style="--i:4"><span class="i">05</span><span class="y">2024–now</span><div><h3>Backend developer</h3><p>The agent and its tools, the scheduled-insights worker, the competitor-ad crawler, and moving older endpoints to FastAPI.</p></div></li>
+      </ol>
+
+      <h2>How I work</h2>
+      <ul>
+        <li>Measure before changing, on real data and read-only.</li>
+        <li>Check answers against an independent count, not against the model’s own output.</li>
+        <li>Replay real conversations before merging, not after deploying.</li>
+        <li>Keep the diff small, tests included.</li>
+        <li>Keep contracts backward compatible: a new field instead of a changed meaning.</li>
+        <li>Write down the trade-off, and correct my own mistakes in the open.</li>
+        <li>Park work when the numbers say no.</li>
+      </ul>
+      <p>The <a href="/cv/">CV</a> has an example for each. <a href="/ai/">How I work with coding agents</a> shows the same habits when an agent writes the code.</p>
+
+      <h2>Elsewhere</h2>
+      <p class="actions"><a class="btn" href="/work/">Write-ups <span class="arr" aria-hidden="true">→</span></a><a class="btn quiet" href="/cv/">CV</a><a class="btn quiet" href="https://github.com/cengizhandemiir">GitHub</a><a class="btn quiet" href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></p>
+    </article>
+  </main>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uses — Cengizhan Demir</title>
+<meta name="description" content="The tools I work with: PyCharm, zsh, pytest with a local MongoDB and Redis, mypy, ruff, curl, Postman CLI, CloudWatch Logs Insights and Playwright.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/uses/">
+<link rel="alternate" type="text/markdown" href="/uses/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Uses — Cengizhan Demir">
+<meta property="og:description" content="The tools I work with every day.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/uses/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/">Work</a></li>
+        <li style="--n:1"><a href="/notes/">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>Uses</h1>
+        <p class="dek">What I work with day to day. Nothing here is sponsored.</p>
+      </header>
+
+      <h2>Editing and the shell</h2>
+      <dl class="cv">
+        <div><dt>Editor</dt><dd>PyCharm, and its diff view for reading every change before it is committed</dd></div>
+        <div><dt>Shell</dt><dd>zsh on macOS</dd></div>
+        <div><dt>Git</dt><dd>One worktree per ticket, so two branches never share a checkout</dd></div>
+      </dl>
+
+      <h2>Before a push</h2>
+      <dl class="cv">
+        <div><dt>Tests</dt><dd>pytest with testcontainers, and a small pytest plugin that points them at a local <code>mongod</code> and <code>redis-server</code> when Docker is not running</dd></div>
+        <div><dt>Checks</dt><dd><code>mypy --strict</code>, import-linter, <code>ruff check</code> and <code>ruff format</code>, the same set the CI runs</dd></div>
+      </dl>
+
+      <h2>Looking at production</h2>
+      <dl class="cv">
+        <div><dt>APIs</dt><dd>curl and the Postman CLI, with a copy-ready request in every pull request</dd></div>
+        <div><dt>Logs</dt><dd>CloudWatch Logs Insights, for checking the night after a deploy</dd></div>
+        <div><dt>Browsers</dt><dd>Playwright for screenshots and checks, and a real browser whenever curl and the browser might disagree (<a href="/notes/curl-sec-fetch/">they can</a>)</dd></div>
+      </dl>
+
+      <p class="more">How this site is made is on the <a href="/colophon/">colophon</a>.</p>
+    </article>
+  </main>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

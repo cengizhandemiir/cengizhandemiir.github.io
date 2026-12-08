@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How I work with coding agents — Cengizhan Demir</title>
+<meta name="description" content="How I use coding agents on production backend and LLM work: written briefs, parallel read-only audits, replays before merging, a number the system did not produce, and what stays with me.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/ai/">
+<link rel="alternate" hreflang="en" href="https://cengizhandemiir.github.io/ai/">
+<link rel="alternate" hreflang="tr" href="https://cengizhandemiir.github.io/tr/yapay-zeka/">
+<link rel="alternate" type="text/markdown" href="/ai/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How I work with coding agents">
+<meta property="og:description" content="Written briefs, parallel read-only audits, replays before the merge, ground truth the system did not produce, and what I never hand over.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/ai/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/">Work</a></li>
+        <li style="--n:1"><a href="/notes/">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/yapay-zeka/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/yapay-zeka/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+    <div class="post has-toc">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>How I work with coding agents</h1>
+        <p class="dek">A coding agent now writes much of my code at Heybooster. This page is how I keep that honest: what I hand over, how I check what comes back, and what stays with me.</p>
+      </header>
+
+      <h2 id="brief">The brief comes first</h2>
+      <p>An agent works from what it is told, so I write that down before it starts. For a read-only audit of every live insight definition, the brief ran to 317 lines: 57 failure patterns I already knew, the rules that kept every call read-only, and how to back off when an API answered 429. Every brief says what is already ruled out and what “done” looks like.</p>
+      <p>Long tasks end with a hand-off file: the decisions taken, the facts found in the data and the branches left open. The next session starts from that file instead of from zero.</p>
+
+      <h2 id="parallel">Many agents, one question each</h2>
+      <p>The audit ran in rounds of two to six agents at a time. Each had its own set of test accounts, so their API quotas never collided. Three more agents then took the raw output in turn: one extracted the findings, one checked each finding against the source documents, and one checked coverage: every unique insight in the sheet, about 85% of its rows. Sixteen raw batches became ten verified ones, with about 1.8 problems per insight.</p>
+      <aside class="sn">The findings went to the team that owns the insights in batches, starting with the 3.6% of insights that never returned a result.</aside>
+
+      <h2 id="replays">Replays before the merge</h2>
+      <p>A change to the chat is tested on real questions, not on a demo. A harness runs the chat loop in-process against production data, with every write blocked, and builds exactly the system prompt the service builds. With a fake model and the real tools the checks are deterministic; with the real model they are live. Real conversations are replayed on main and on the branch before the pull request leaves draft, not after the deploy.</p>
+      <p>A small pytest plugin points the test suite at a local MongoDB and Redis, so runs of 169 to 1,881 tests need no Docker.</p>
+
+      <h2 id="ground-truth">A number the system did not produce</h2>
+      <p>A 200 is not a test. Every number a user would see gets checked against one I computed another way: paginated API queries with no cap, an independent query at campaign level, or pandas over a sheet. That is how I found that my own retry was splitting each product into one row per campaign: a “top 10 products” answer shared 3 of its 10 products with the truth. After the fix, the same question matched my own sum over 64,510 rows.</p>
+      <p>The whole story is in <a href="/work/google-ads-ground-truth/">Agent answers that match the account</a>.</p>
+
+      <h2 id="grading">Grading, then reading</h2>
+      <p>Some answers are not one number. For those, a stronger model grades each answer on five points: are the numbers right; are the metric, scope and dates right; does it warn where it should; does it say what it could not do; does it do the job. Cheap checks run beside it: a token leaked into the answer, rows from another account, raw field names, a reply in the wrong language. I read every flagged answer myself.</p>
+      <p>In one round on a chat over live ad APIs, with seven marketer personas drawn from real customer questions, cases passing every check went from 3 of 15 to 6 of 15, and failed checks from 25 to 10. One of the fixes was money shown 100 times too high: <a href="/work/expert-test-round/">Testing a live-data chat, one fix per finding</a>.</p>
+
+      <h2 id="limits">Small samples, fixed limits</h2>
+      <p>Zero errors in about 40 samples sounds clean. At 95% confidence it still allows an error rate near 9%, so I did not write “under 1%”; the claim waited for a larger evaluation of 6,720 calls.</p>
+      <p>Live model runs cost money. Each experiment starts with an estimate and a fixed cap, runs only after I agree to it, and has a guard in the script that stops it below the cap. A run stops early once the answer is already clear.</p>
+
+      <h2 id="parked">Stopping when the numbers say no</h2>
+      <p>Measurements stopped four ideas:</p>
+      <ul>
+        <li><strong>A thinking-level picker:</strong> 16.5, 19.9 and 23.3&#8239;s per answer, with no difference a user could see.</li>
+        <li><strong>Follow-up suggestions:</strong> 1.0–1.9&#8239;s more on every turn.</li>
+        <li><strong>Code-mode tool calling:</strong> right on 28 of 28 runs, but slower on easy questions.</li>
+        <li><strong>A newer chat model</strong> that sent its whole answer in one burst at the end, so it felt slower even when it was not.</li>
+      </ul>
+      <p>The longest of these is <a href="/work/choosing-the-model/">Choosing the model by measurement</a>.</p>
+
+      <h2 id="keep">What stays with me</h2>
+      <ul>
+        <li>Commits, pushes, pull requests and ticket changes happen only when I say so.</li>
+        <li>I read every diff myself, in the editor’s diff view, before it is committed.</li>
+        <li>Access to production databases and servers stays with me. When an agent proposed reading production settings from a service’s environment file, I said no.</li>
+        <li>Data an agent creates in production for a test is deleted only on my word, and the deletion is checked.</li>
+        <li>I write the replies to my colleagues’ review comments myself.</li>
+      </ul>
+
+      <h2 id="tests">Small diffs, written tests</h2>
+      <p>The agent works to my rules: the smallest change that fixes the problem, with tests counted in that size, and a test scenario in every pull request that says exactly what was run and what came back. Of my 384 merged pull requests since June 2026, 311 have one, 126 include a ready-to-run curl, and 58 list what was found on the way.</p>
+
+      <h2 id="mistakes">When the agent is wrong</h2>
+      <p>The agent keeps short notes across sessions, one fact each, about 130 of them since August. Its mistakes go in them too. Once a branch that was missing a check created three test chats in production. They were deleted on my word, and the deletion was verified.</p>
+      <p>Every write-up on this site went through this loop. <a href="/work/">Read the write-ups</a>.</p>
+    </article>
+  </main>
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#brief">The brief comes first</a></li>
+        <li><a href="#parallel">Many agents, one question each</a></li>
+        <li><a href="#replays">Replays before the merge</a></li>
+        <li><a href="#ground-truth">A number the system did not produce</a></li>
+        <li><a href="#grading">Grading, then reading</a></li>
+        <li><a href="#limits">Small samples, fixed limits</a></li>
+        <li><a href="#parked">Stopping when the numbers say no</a></li>
+        <li><a href="#keep">What stays with me</a></li>
+        <li><a href="#tests">Small diffs, written tests</a></li>
+        <li><a href="#mistakes">When the agent is wrong</a></li>
+      </ol>
+    </nav>
+    </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>
