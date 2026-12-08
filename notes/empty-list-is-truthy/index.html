@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The string "[]" is truthy — Cengizhan Demir</title>
+<meta name="description" content="A guard tested a list for emptiness after it had been JSON-encoded, and the string &quot;[]&quot; is never empty. 5.3% of a day’s reports ran for accounts with no data source.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/notes/empty-list-is-truthy/">
+<link rel="alternate" type="text/markdown" href="/notes/empty-list-is-truthy/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The string &quot;[]&quot; is truthy">
+<meta property="og:description" content="A guard that checked a JSON-encoded list never fired, and the obvious one-line fix would have stopped the whole run.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/notes/empty-list-is-truthy/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/">Work</a></li>
+        <li style="--n:1"><a href="/notes/" aria-current="true">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+    <div class="post has-toc">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>The string <code>"[]"</code> is truthy</h1>
+        <p class="meta">Note · <time datetime="2026-10-15">15 October 2026</time></p>
+      </header>
+
+      <p>A scheduled runner starts each day’s report tasks. It was meant to skip accounts with no active data source, since every insight for them fails. The check came after the list of data sources had been encoded to JSON:</p>
+<pre><code>datasource = JSONEncoder().encode(datasource)
+...
+runner.in_progress_task(task_id=task_id)
+...
+if not datasource:
+    ...
+    return "Datasource Not Found"</code></pre>
+
+      <h2 id="what-the-guard-saw">What the guard saw</h2>
+      <p>This is Python 3.14 on my machine:</p>
+<pre><code>&gt;&gt;&gt; datasource = []
+&gt;&gt;&gt; bool(datasource)
+False
+&gt;&gt;&gt; encoded = json.JSONEncoder().encode(datasource)
+&gt;&gt;&gt; encoded, bool(encoded)
+('[]', True)
+&gt;&gt;&gt; [json.dumps(x) for x in ([], {}, None, "", 0)]
+['[]', '{}', 'null', '""', '0']</code></pre>
+      <p>An empty list is falsy. Its JSON encoding is a two-character string, and a non-empty string is truthy. No value encodes to an empty string, so <code>if not encoded</code> can never be true, and the guard never fired.</p>
+
+      <h2 id="the-number-that-gave-it-away">The number that gave it away</h2>
+      <p>I found it while working out why our insight worker logged so many failures; <a href="/work/real-errors/">the rest of that clean-up</a> is a longer story. On 1 October 2026, accounts without an active data source produced 5.3% of all the reports that day. All but 0.02% of their insight results failed, and the few that passed were the same table with a zero in every cell.</p>
+
+      <h2 id="fixing-the-condition-was-not-enough">Fixing the condition was not enough</h2>
+      <p>The obvious patch, <code>if datasource == "[]"</code>, would have made things worse. The branch ends in <code>return</code> inside the loop over that minute’s tasks, so the first account without a data source would have ended the run and skipped every later task. It also sat after the task was marked in progress, and the runner never picks such a task up again; 21 were already stuck that way.</p>
+      <p>I ran three versions of the runner on two real tasks, one account with a data source and one without, reading production and recording every write instead of making it:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Version</th><th>Task without a data source</th><th>Task with one</th></tr></thead>
+          <tbody>
+            <tr><td>Before</td><td>Marked in progress, report created, sent</td><td>Report created, sent</td></tr>
+            <tr><td>Condition only</td><td>Marked in progress, then <code>return</code></td><td class="b">Never processed</td></tr>
+            <tr><td>Fix</td><td class="a">Skipped, left untouched</td><td>Report created, sent</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="the-fix">The fix</h2>
+<pre><code>datasource = runner.get_datasource_for_user(client_id=client_id)
+if not datasource:
+    logger.info(f"Datasource Not Found -&gt; {task_id}")
+    continue
+datasource = JSONEncoder().encode(datasource)</code></pre>
+      <p>The check now runs on the list, before it is encoded and before the task is marked in progress, and it moves on with <code>continue</code>. A skipped task stays waiting and runs by itself once the account connects a data source.</p>
+      <p>Two habits I kept. Test emptiness on the value, never on its serialised form. And when a guard has never fired, read what it does when it fires before you fix its condition.</p>
+
+      <p class="backlink"><a href="/notes/">All notes</a></p>
+    </article>
+  </main>
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#what-the-guard-saw">What the guard saw</a></li>
+        <li><a href="#the-number-that-gave-it-away">The number that gave it away</a></li>
+        <li><a href="#fixing-the-condition-was-not-enough">Fixing the condition was not enough</a></li>
+        <li><a href="#the-fix">The fix</a></li>
+      </ol>
+    </nav>
+    </div>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

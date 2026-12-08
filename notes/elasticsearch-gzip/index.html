@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elasticsearch ignored our gzip — Cengizhan Demir</title>
+<meta name="description" content="A listing tool pulled 24.8 MB of JSON tables from Elasticsearch per call. The query took 0.02–0.06 s and the transfer 10.5–20 s; a Painless script_fields summary brought the tool to 0.13–0.22 s.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/notes/elasticsearch-gzip/">
+<link rel="alternate" type="text/markdown" href="/notes/elasticsearch-gzip/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Elasticsearch ignored our gzip">
+<meta property="og:description" content="24.8 MB of JSON tables per tool call, a query that took milliseconds, and a script field that replaced the payload.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/notes/elasticsearch-gzip/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/">Work</a></li>
+        <li style="--n:1"><a href="/notes/" aria-current="true">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+    <div class="post has-toc">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>Elasticsearch ignored our gzip</h1>
+        <p class="meta">Note · <time datetime="2026-11-17">17 November 2026</time></p>
+      </header>
+
+      <p>One of our AI assistant’s tools lists the insights in a report package, with each table’s name, type and row count. To get those three values it asked Elasticsearch for the document’s <code>dashboards</code> field, which holds every table as one JSON string. The writer caps a table at about 20,000 rows, so that field ran 1–7.7&#8239;MB per insight.</p>
+      <p>For one package over 7 days, 18 insights, the response was 24.8&#8239;MB. From my laptop the call took 10.5–20&#8239;s, at about 2&#8239;MB/s.</p>
+
+      <h2 id="what-i-measured">What I measured</h2>
+      <p>Before blaming the query, I put the server’s numbers next to the client’s:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Same package, 18 insights</th><th class="n">Time</th></tr></thead>
+          <tbody>
+            <tr><td>Elasticsearch <code>took</code></td><td class="n">0.02–0.06&#8239;s</td></tr>
+            <tr><td>Time to first byte</td><td class="n">≤&#8239;0.26&#8239;s</td></tr>
+            <tr><td>Wall time, 24.8&#8239;MB body</td><td class="n b">10.5–20&#8239;s</td></tr>
+            <tr><td>Wall time without <code>dashboards</code></td><td class="n a">0.07&#8239;s</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The cluster answered in milliseconds. The rest of the time went to moving bytes.</p>
+
+      <h2 id="the-gzip-part">The gzip part</h2>
+      <p>Compression looked like the cheap fix. Sending <code>Accept-Encoding: gzip</code> changed nothing: the endpoint, nginx in front of Elasticsearch, returned the body uncompressed. It would not have been enough anyway. The body compresses only 2.9–3.5×, so a call would still have carried megabytes of tables the tool did not need.</p>
+      <p>Production calls were faster than my laptop: 15 recorded calls took 0.05–5.3&#8239;s, median 0.27&#8239;s, and none reached the 10&#8239;s client timeout. Big packages still paid 1–5&#8239;s every time.</p>
+
+      <h2 id="what-replaced-the-payload">What replaced the payload</h2>
+      <p>The tool needs three values per table, not the tables. The query now drops <code>dashboards</code> from <code>_source</code> and computes the summary inside the cluster with a Painless script field:</p>
+<pre><code>body["_source"] = {"includes": _LATEST_SOURCE_FIELDS, "excludes": ["dashboards"]}
+body["script_fields"] = {"dashboards": {"script": {"source": _TABLE_SUMMARY_SCRIPT}}}</code></pre>
+      <p>The script walks the stored JSON string and returns <code>[name, type, rows]</code> for each table. It splits tables on <code>}, {"</code> and counts <code>], [</code> between <code>"data": [</code> and the closing <code>]]</code>, so it does not depend on key order. Names come back still JSON-escaped, and the Python side decodes them with <code>json.loads</code>.</p>
+      <ul>
+        <li>As a read-only probe, before any code: it matched Python’s counts on 463 tables, in 0.05–0.29&#8239;s against up to 14&#8239;s.</li>
+        <li>After the change, through the real code: 220 insights and 389 tables, 0 mismatches. The tool took 0.13–0.22&#8239;s and its answers were 1.3–11.7&#8239;KB.</li>
+      </ul>
+      <p>The other options were a summary field written by the service that stores the reports, a longer timeout, which would only hide the cost, and gzip at the infrastructure level.</p>
+      <p>The habit I kept from this: when a search tool is slow, compare <code>took</code> and time to first byte with the wall time and the response size before touching the query. The rest of that week’s search work is in <a href="/work/report-search/">Report search in 300&#8239;ms</a>.</p>
+
+      <p class="backlink"><a href="/notes/">All notes</a></p>
+    </article>
+  </main>
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#what-i-measured">What I measured</a></li>
+        <li><a href="#the-gzip-part">The gzip part</a></li>
+        <li><a href="#what-replaced-the-payload">What replaced the payload</a></li>
+      </ol>
+    </nav>
+    </div>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

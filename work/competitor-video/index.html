@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competitor video ads that play — Cengizhan Demir</title>
+<meta name="description" content="Competitor video ads from the Meta Ad Library play on our creative cards from about 10 lines of code. When a CDN header broke them, a one-line host rewrite took playback in Chrome from 0/56 to 56/56, and a budgeted nightly crawl now covers every page within 3 nights.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/work/competitor-video/">
+<link rel="alternate" type="text/markdown" href="/work/competitor-video/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Competitor video ads that play">
+<meta property="og:description" content="Measured first, so no storage copy was needed. Later, a one-line host rewrite took playback in Chrome from 0/56 to 56/56.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/work/competitor-video/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/" aria-current="true">Work</a></li>
+        <li style="--n:1"><a href="/notes/">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+    <div class="post has-toc">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>Competitor video ads that play</h1>
+        <p class="dek">Measuring the video links first made the feature about ten lines. Three weeks later a CDN header stopped the videos in the browser, and a stalled nightly crawl let other links expire.</p>
+        <dl class="facts">
+          <div><dt>Shipped</dt><dd>November 2026</dd></div>
+          <div><dt>Stack</dt><dd>Python, MongoDB, Meta Ad Library, Chrome</dd></div>
+          <div><dt>My part</dt><dd>Measurement, crawler and API, testing</dd></div>
+        </dl>
+      </header>
+
+      <h2 id="context">Context</h2>
+      <p>Heybooster shows marketers their competitors’ ads. A nightly crawler reads each tracked competitor page from the Meta Ad Library, an AI step tags the ads, and the app shows them as creative cards. Cards had a preview image only. The ask was to play the video ads.</p>
+
+      <h2 id="measuring-first">Measuring first</h2>
+      <p>The alternative to linking was a copy of every video in our own storage, roughly 60&#8239;GB. Before building anything, I checked what the Ad Library links actually are:</p>
+      <ul>
+        <li>The crawler already received HD and SD video links and kept only the preview image.</li>
+        <li>The links are direct MP4 files. They answer range requests with <code>206</code> and send <code>Access-Control-Allow-Origin: *</code>.</li>
+        <li>Each link carries an expiry 4.3–4.5 days ahead. Every tracked page was crawled within 0.4 days, and the cards show only active ads or ones stopped in the last 24&#8239;hours, so a card never needs an old link.</li>
+        <li>A link fetched on the crawler machine played on my laptop, so the links are not bound to the IP that fetched them.</li>
+        <li>In a real <code>&lt;video&gt;</code> on our app’s origin, a 720p video started in 0.6&#8239;s, seeking to 60&#8239;s worked and the audio decoded.</li>
+      </ul>
+      <aside class="sn">Embedding the Ad Library page instead was not possible: it answers with <code>X-Frame-Options: DENY</code>.</aside>
+      <p>So there was nothing to copy. The links could go straight to the browser.</p>
+
+      <h2 id="what-i-built">What I built</h2>
+      <p>The crawler stores one video link per ad, HD when there is one and SD otherwise, and the API adds it to the creative analysis response the cards already load. That is about ten lines across the two repositories, with no migration: the nightly crawl fills in the link for every active ad.</p>
+      <p>On real competitor data, 130 of 130 videos played, with a median of 205&#8239;ms to the first frame and 0 errors.</p>
+      <p>A teammate built the player on the frontend. I tested it on real data: all 142 play buttons appeared across 32 pages, a vertical 720×1280 video played with sound, and Escape, the backdrop and the close button each closed the player and returned focus to the play button. I found no bug.</p>
+
+      <h2 id="what-broke-a-header-curl-cannot-see">What broke: a header curl cannot see</h2>
+      <p>Three weeks later, videos stopped opening. More and more Ad Library links carried a new query parameter: about 1–10% until 24 November, 48% the next day and 53% the day after. At that point a third of active competitor videos were affected.</p>
+      <p>For those links, the CDN’s regional host answered with a <code>302</code> that carried <code>Cross-Origin-Resource-Policy: same-origin</code>. Chrome blocked it (<code>ERR_BLOCKED_BY_RESPONSE.NotSameOrigin</code>), and the <code>&lt;video&gt;</code> element reported error code 4, which reads like a format problem.</p>
+      <aside class="sn">The mechanism is in a separate note: <a href="/notes/curl-sec-fetch/">curl does not send Sec-Fetch headers</a>.</aside>
+      <p>The same link fetched with curl returned <code>206</code>. curl sends no <code>Sec-Fetch</code> headers and does not enforce the policy, so a curl test could not catch this.</p>
+      <p>The redirect only swapped the host; path and query stayed the same. The target host answers <code>Cross-Origin-Resource-Policy: cross-origin</code> and <code>Access-Control-Allow-Origin: *</code>. So the fix is one line in the API: serve each stored link from that host directly. It applied to every stored link on deploy, with no re-crawl and no frontend change.</p>
+
+      <figure class="fig wide">
+        <figcaption class="fig-head">
+          <span class="fig-n">Figure 1</span>
+          <span class="fig-title">Competitor videos that played in Chrome</span>
+          <span class="fig-sub">One dot per video link, filled when it played. Before: the stored link. After: the same link on the rewritten host.</span>
+        </figcaption>
+        <div class="units">
+          <div class="u-row">
+            <div class="u-name">Links with the new parameter</div>
+            <div class="u-line"><span>Before</span><span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="c">0/56</span></div>
+            <div class="u-line after"><span>After</span><span class="dots"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i></span><span class="c">56/56</span></div>
+          </div>
+          <div class="u-row">
+            <div class="u-name">Links without it</div>
+            <div class="u-line"><span>Before</span><span class="dots"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i></span><span class="c">28/28</span></div>
+            <div class="u-line after"><span>After</span><span class="dots"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i></span><span class="c">28/28</span></div>
+          </div>
+        </div>
+        <p class="fig-foot">Real Chrome on our production app, production API, GET requests only, 26 November 2026. After the deploy, 693 of 693 valid video links were served from the working host.</p>
+      </figure>
+
+      <h2 id="what-broke-next-a-crawl-that-never-finished">What broke next: a crawl that never finished</h2>
+      <p>Some cards had stopped looking like videos at all. The frontend hides a video link once its expiry has passed, and those pages had not been crawled for days. The nightly crawl had not finished in two weeks.</p>
+      <p>It walked the pages alphabetically under a 3-hour timeout. Then a very large page was added, which alone took 68 minutes. On the last night before the fix the job reached 37% of the pages before it was killed, and 59% were more than two days stale. The AI tagging runs only after the crawl, so it had stopped as well, and untagged ads were piling up.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nightly crawl</th><th>Before</th><th>After</th></tr></thead>
+          <tbody>
+            <tr><td>Order</td><td class="b">By page name</td><td class="a">Oldest crawl first</td></tr>
+            <tr><td>Time limit</td><td class="b">3&#8239;h timeout, killed mid-list</td><td class="a">2&#8239;h budget<span class="d">a page whose last run will not fit in the time left is skipped</span></td></tr>
+            <tr><td>Pages covered</td><td class="b">37% on the last night</td><td class="a">All within 3 nights<span class="d">simulation on production run times</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Before opening the pull request I ran the real nightly job against a local database and the live Ad Library, with storage and the AI tagger stubbed: a stale page was crawled before a fresh one, a fake page with a 9,000&#8239;s last run was skipped, and the tagging step ran after the crawl.</p>
+
+      <h2 id="where-i-held-back">Where I held back</h2>
+      <ul>
+        <li><strong>No storage copy</strong>, on the measurements above.</li>
+        <li><strong>No <code>crossorigin="anonymous"</code></strong> on the player. It turns the request into a CORS request, and the <code>302</code> carries no <code>Access-Control-Allow-Origin</code>, so it would have broken the links that still worked.</li>
+        <li><strong>Two fixes, kept apart.</strong> The host rewrite and the crawl order were separate problems, so they went out as separate changes.</li>
+        <li><strong>Checked the neighbors.</strong> Our customers’ own ad previews come from a different CDN that does not send the header. In a random sample of 54 video ads, 53 had a file link, and all 53 played.</li>
+      </ul>
+
+      <h2 id="what-i-would-do-differently">What I would do differently</h2>
+      <p>In October, after shipping a “crawl now” button in our admin panel, I noted that its queue had no ordering, so one large page delayed the pages behind it. I wrote it down as a note. A month later the nightly job stalled behind the same kind of ordering. When I find an ordering problem like that in one job, I now check every job that walks the same list of pages.</p>
+
+      <p class="backlink"><a href="/work/">All write-ups</a></p>
+    </article>
+  </main>
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#context">Context</a></li>
+        <li><a href="#measuring-first">Measuring first</a></li>
+        <li><a href="#what-i-built">What I built</a></li>
+        <li><a href="#what-broke-a-header-curl-cannot-see">What broke: a header curl cannot see</a></li>
+        <li><a href="#what-broke-next-a-crawl-that-never-finished">What broke next: a crawl that never finished</a></li>
+        <li><a href="#where-i-held-back">Where I held back</a></li>
+        <li><a href="#what-i-would-do-differently">What I would do differently</a></li>
+      </ol>
+    </nav>
+    </div>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

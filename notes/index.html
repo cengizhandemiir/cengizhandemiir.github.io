@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes — Cengizhan Demir</title>
+<meta name="description" content="Short notes on bugs and behaviours I ran into: the Turkish İ, Sec-Fetch headers, Google refresh tokens, 18-digit ids in JavaScript, a truthy &quot;[]&quot;, streaming a huge prompt and more.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/notes/">
+<link rel="alternate" type="text/markdown" href="/notes/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Notes — Cengizhan Demir">
+<meta property="og:description" content="Short notes on bugs and behaviours I ran into, each with the number that gave it away.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/notes/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/">Work</a></li>
+        <li style="--n:1"><a href="/notes/" aria-current="page">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>Notes</h1>
+        <p class="dek">Short write-ups of one bug or one behaviour each, usually something that cost me an afternoon and fits on a page.</p>
+      </header>
+
+      <div class="year"><h2>2026</h2><span>10 notes</span></div>
+      <ul class="list">
+        <li><time datetime="2026-11-26">26 Nov</time><p><a href="/notes/turkish-dotted-i/">Python’s casefold and the Turkish İ</a></p></li>
+        <li><time datetime="2026-11-25">25 Nov</time><p><a href="/notes/curl-sec-fetch/">curl does not send Sec-Fetch headers</a></p></li>
+        <li><time datetime="2026-11-24">24 Nov</time><p><a href="/notes/refresh-token-client/">A Google refresh token refreshes only with the client that issued it</a></p></li>
+        <li><time datetime="2026-11-17">17 Nov</time><p><a href="/notes/elasticsearch-gzip/">Elasticsearch ignored our gzip</a></p></li>
+        <li><time datetime="2026-11-17">17 Nov</time><p><a href="/notes/ensure-ascii/" lang="tr">Türkçe karakterler ve ensure_ascii</a> <span class="tag">TR</span></p></li>
+        <li><time datetime="2026-11-17">17 Nov</time><p><a href="/notes/tool-choice-none/"><code>tool_choice: none</code> is not an answer</a></p></li>
+        <li><time datetime="2026-10-27">27 Oct</time><p><a href="/notes/large-ids-in-javascript/">18-digit ids do not survive JavaScript</a></p></li>
+        <li><time datetime="2026-10-15">15 Oct</time><p><a href="/notes/empty-list-is-truthy/">The string <code>"[]"</code> is truthy</a></p></li>
+        <li><time datetime="2026-10-09">9 Oct</time><p><a href="/notes/meta-sdk-25-rows/">The Meta SDK reads report results 25 rows at a time</a></p></li>
+        <li><time datetime="2026-05-21">21 May</time><p><a href="/notes/streaming-big-prompt/">Streaming does not help when the prompt is the bottleneck</a></p></li>
+      </ul>
+
+      <p class="more">New notes also go out by <a href="/feed.xml">RSS</a>. Longer write-ups with figures are under <a href="/work/">Write-ups</a>.</p>
+    </article>
+  </main>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

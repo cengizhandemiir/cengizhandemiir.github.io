@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Meta SDK reads report results 25 rows at a time — Cengizhan Demir</title>
+<meta name="description" content="Reading a 16,609-row Meta report job with the SDK’s default page size took 665 requests and 236.6 s. Passing a limit of 500 to get_result() made it 34 requests and 24.2 s.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/notes/meta-sdk-25-rows/">
+<link rel="alternate" type="text/markdown" href="/notes/meta-sdk-25-rows/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Meta SDK reads report results 25 rows at a time">
+<meta property="og:description" content="665 pages became 34 with one parameter, after a first diagnosis that blamed the wrong thing.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/notes/meta-sdk-25-rows/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/">Work</a></li>
+        <li style="--n:1"><a href="/notes/" aria-current="true">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>The Meta SDK reads report results 25 rows at a time</h1>
+        <p class="meta">Note · <time datetime="2026-10-09">9 October 2026</time></p>
+      </header>
+
+      <p>Our insight worker queries Meta through Meta’s Python SDK for the Marketing API. Heavy queries run as asynchronous report jobs: start the job, poll until it is done, then read the rows with <code>get_result()</code>.</p>
+      <p><code>get_result()</code> returns a cursor that fetches pages as you iterate. Called without a <code>limit</code>, it reads 25 rows per request. On a 16,609-row product table, forced through a report job, that cost:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>16,609 rows from one report job</th><th class="n">Default</th><th class="n">limit 500</th></tr></thead>
+          <tbody>
+            <tr><td>Pages, one request each</td><td class="n b">665</td><td class="n a">34</td></tr>
+            <tr><td>Reading the result</td><td class="n b">236.6&#8239;s</td><td class="n a">24.2&#8239;s</td></tr>
+            <tr><td>Whole query</td><td class="n b">258&#8239;s</td><td class="n a">39.9&#8239;s</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The fix is one parameter:</p>
+<pre><code>- insights.get_result()
++ insights.get_result(params={"limit": 500})</code></pre>
+      <p>The synchronous path in the same worker already asked for 500-row pages. There, a 2,437-row table took 98 requests and 163&#8239;s at 25 rows, and 5 requests and 15&#8239;s at 500. The report-job read had simply never been given a limit, and it predated my change.</p>
+      <p>On the report-job path I compared the new read with the old one: a landing-page table and a demographic table came back identical, and on the product table the only differences were Meta’s own drift between runs, spend at the sixth decimal and three renamed products.</p>
+
+      <h2>The first diagnosis was wrong</h2>
+      <p>I found this on my second try. After the first deploy, a heavy product query took 268&#8239;s, and once more than 14 minutes in a local run. The Meta session had no HTTP timeout, so I added one, and wrote in that pull request that synchronous pages could hang.</p>
+      <p>That was not what happened. The long waits were on the fallback path, reading report results 25 rows at a time. I edited the first pull request’s description and the ticket comment with a visible correction note, so nobody would trust the wrong cause later, and fixed the page size in a second pull request. The timeout stayed; it was harmless.</p>
+      <p>The full story of that week, with the queue times and the fleet numbers, is in <a href="/work/meta-reports/">Meta reports, from minutes to seconds</a>.</p>
+
+      <p class="backlink"><a href="/notes/">All notes</a></p>
+    </article>
+  </main>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

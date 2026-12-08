@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which of a day’s errors were real — Cengizhan Demir</title>
+<meta name="description" content="One day of an insight worker’s failure log, sorted by marker: most events were noise or the customer’s to fix. Nine pull requests cut broken runs by 35% and auth API calls by 83%.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/work/real-errors/">
+<link rel="alternate" type="text/markdown" href="/work/real-errors/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Which of a day’s errors were real">
+<meta property="og:description" content="Noise, unreadable vendor errors, the same auth rejection all day, and a guard that never fired. Each class sorted by marker, fixed, most in under ten lines, and measured.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/work/real-errors/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/" aria-current="true">Work</a></li>
+        <li style="--n:1"><a href="/notes/">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+    <div class="post has-toc">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>Which of a day’s errors were real</h1>
+        <p class="dek">One day of our insight worker’s failure log, sorted by who could fix each error: over half were the customer’s, a quarter were noise, some hid real breakage, and one guard had never fired.</p>
+        <dl class="facts">
+          <div><dt>Shipped</dt><dd>October 2026</dd></div>
+          <div><dt>Stack</dt><dd>Python, AWS Lambda, Redis, Google Ads and Meta APIs</dd></div>
+          <div><dt>My part</dt><dd>Log analysis, fixes, replays, release checks</dd></div>
+        </dl>
+      </header>
+
+      <h2 id="context">Context</h2>
+      <p>Heybooster runs scheduled “insights” over a customer’s ad and analytics accounts. An insight is built from variables: each one queries an API, can pass the rows through custom functions such as a median, and ends in a table function, SQL run in SQLite. Merge variables join other variables. A Python worker on AWS Lambda runs them and logs every variable that fails.</p>
+      <p>On 30 September 2026 an expired token, a bug in the worker and a query with no rows all looked alike in that log.</p>
+
+      <h2 id="sorting-a-day-by-marker">Sorting a day by marker</h2>
+      <p>I read that day read-only, from the log, the reports and the database. Each class of error got a marker, a piece of its message, and an owner: who can fix it. One broken connection logs an event for every variable it touches, so I counted broken insight runs instead.</p>
+
+      <figure class="fig">
+        <figcaption class="fig-head">
+          <span class="fig-n">Figure 1</span>
+          <span class="fig-title">Broken insight runs on 30 September, by who can fix them</span>
+          <span class="fig-sub">Share of all broken runs that day.</span>
+        </figcaption>
+        <div>
+          <div class="wf-axis" aria-hidden="true">
+            <span></span>
+            <span class="ticks"><span style="--p:0">0</span><span style="--p:33.33">20%</span><span style="--p:66.67">40%</span><span style="--p:100">60%</span></span>
+            <span></span>
+          </div>
+          <div class="wf-row"><span class="tool">customer side</span><span class="wf-track"><i style="--s:0;--w:90"></i></span><span class="dur">54%</span></div>
+          <div class="wf-row"><span class="tool">empty merge</span><span class="wf-track"><i style="--s:0;--w:38.33"></i></span><span class="dur">23%</span></div>
+          <div class="wf-row"><span class="tool">worker or code</span><span class="wf-track"><i style="--s:0;--w:30"></i></span><span class="dur">18%</span></div>
+          <div class="wf-row"><span class="tool">transient, other</span><span class="wf-track"><i style="--s:0;--w:8.33"></i></span><span class="dur">5%</span></div>
+        </div>
+        <p class="fig-foot">A broken run is an insight a task could not produce because an error was not swallowed. Customer side means a revoked token, a removed permission or an expired link. Most empty merges were chained from other failures.</p>
+      </figure>
+
+      <p>Each class got its own pull request, proven by replaying production data before and after. Eight of the nine added 1–9 lines.</p>
+
+      <h2 id="noise-that-looked-like-failure">Noise that looked like failure</h2>
+      <p><strong>Empty merges.</strong> A merge that ran and found no rows was logged like a real abort: 13% of the day. I added “empty dataframe” to the log’s ignore list and replayed the whole day: it dropped exactly those events and none of the aborts.</p>
+      <p><strong>SQL errors that meant “no data”.</strong> 82% of SQL error messages named a column a custom function should have added. That step passes header-only input through unchanged, so the column never appears and the table function fails. When it fails on data with no rows, the worker now raises the usual empty-result error. A replay moved 95 of 95 affected variables to an empty result, and none raised anything else. This corrects the label, not the data: those insights still stop.</p>
+      <p><strong>Merges that threw away good rows.</strong> A failed merge falls back to an empty table, but about a quarter of merge definitions keep their columns in the table function, so their fallback was <code>[]</code> and the outer merge dropped the other side too. Taking the columns from the table function, one line, brought back 440 days of Google Ads data for an account without Meta.</p>
+
+      <h2 id="errors-nobody-could-read">Errors nobody could read</h2>
+      <p>The worker wrapped every Google Ads exception in a plain <code>Exception</code>, whose text is the gRPC call’s repr: <code>INVALID_ARGUMENT</code>, “Request contains an invalid argument.” That hid 0.7% of the day’s events. With Google’s own messages in the text, four lines, they named two fields removed in Google Ads API v24 and a manager account connected as an ad account. A scan of every Ads variable definition found 1.6% using removed fields. Definitions are data, so I handed those fixes to the team that owns them.</p>
+      <p>Meta failures all read “Failed to retrieve Meta access token”. About three quarters of the accounts behind it had no Meta connection at all, and nearly all the rest had a Graph code 190 that a catch-all threw away. The worker now checks the connection first and keeps Graph’s text. Revoked Google tokens and lost Ads permissions were reported as worker bugs, <code>FAILURE</code>; they now read <code>STOPPED</code>, the customer-side status.</p>
+
+      <h2 id="the-same-rejection-all-day">The same rejection, all day</h2>
+      <p>Labels did not stop the calls. Every datasource with an auth error was still marked as connected, so every insight of every run asks the API again until the user reconnects. On 4 October each broken account and source was rejected about 185 times a day. Each insight runs in its own Lambda invocation, so none knew that another had already been rejected.</p>
+      <p>The worker now stores an account-wide auth failure in Redis, keyed by report and module, for 3&#8239;h. Later variables of that module in that report raise the same error without calling the API. Only markers I could show apply to the whole account are cached, such as <code>invalid_grant</code>; a GA4 403 for a blocked metric fails only some variables, so it is not. Re-runs after a reconnect never read the key.</p>
+      <p>The upper bound was 93% fewer of those calls. Before merging, 21 of 21 logic cases passed; on the live APIs the second variable made 0 calls in 0&#8239;ms; and on 4 October data, none of the day’s report-and-module pairs mixed a cached failure with a success. This was the one large diff, 53 lines.</p>
+
+      <h2 id="a-guard-that-never-fired">A guard that never fired</h2>
+      <p>The task runner that feeds the worker was meant to skip accounts without an active datasource. It checked the list after encoding it as JSON, and the string <code>"[]"</code> is truthy, so the guard never fired. Those accounts produced 5.3% of all daily reports, and 99.98% of their results failed. The trap itself has <a href="/notes/empty-list-is-truthy/">its own note</a>.</p>
+      <p>Changing only the condition would have been worse. The guard used <code>return</code> inside the task loop, so the first such account would have ended the whole run, as a test with two real tasks showed. And it ran after the task was marked in progress, a state the scheduler never picks up again. The fix checks the list before both and uses <code>continue</code>: five lines.</p>
+
+      <h2 id="what-i-got-wrong">What I got wrong</h2>
+      <p>My first version of the cache leaked between accounts. It read the report id from module-level state that the preview path never reset, so in a warm Lambda one account’s preview got another account’s cached error without calling its own API. A test caught it before merge; the id now comes from the event being processed.</p>
+      <p>My first marker list was also too wide. It cached every GA4 permission error, which on 4 October data would have dropped healthy variables in 4 runs. Narrowing the marker took that to 0.</p>
+
+      <h2 id="after-the-release">After the release</h2>
+      <p>The last worker changes went live on 15 October. I compared the same 16-hour window on three days: before any fix, with the first fixes live, and after the release.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Same 16-hour window, 4 Oct = 100</th><th class="n">4 Oct</th><th class="n">14 Oct</th><th class="n">15 Oct</th></tr></thead>
+          <tbody>
+            <tr><td>Broken insight runs</td><td class="n b">100</td><td class="n b">92</td><td class="n a">65</td></tr>
+            <tr><td>Auth errors that reached the API<span class="d">calls of 50&#8239;ms or more</span></td><td class="n b">100</td><td class="n b">70</td><td class="n a">17</td></tr>
+            <tr><td>Variable time spent on auth errors</td><td class="n b">100</td><td class="n b">68</td><td class="n a">21</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Broken runs fell 35% and auth calls 83%, short of the 93% bound because insights that start in parallel call the API before the first key is written. The Meta token message and the empty-merge events went to 0, and reports marked <code>FAILURE</code> fell 68%.</p>
+      <p>The task runner did not move. Its fix had merged, but its Lambda had not changed since 1 October. After a manual build on 16 October, reports for accounts without a datasource went to 0 in the hour after.</p>
+
+      <h2 id="where-i-held-back">Where I held back</h2>
+      <ul>
+        <li>Merges aborted because one input came back empty stay in the log: on 30 September, some of them had real rows on the other side. The fallback fix recovers two thirds of those.</li>
+        <li>I did not skip calls on the stored token expiry: 39% of tokens that passed a live check had an expiry date in the past.</li>
+        <li>The worker cannot fix a revoked token. More than half of the broken runs keep failing until the customer reconnects; they are now reported as the customer’s.</li>
+      </ul>
+
+      <p class="backlink"><a href="/work/">All write-ups</a></p>
+    </article>
+  </main>
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#context">Context</a></li>
+        <li><a href="#sorting-a-day-by-marker">Sorting a day by marker</a></li>
+        <li><a href="#noise-that-looked-like-failure">Noise that looked like failure</a></li>
+        <li><a href="#errors-nobody-could-read">Errors nobody could read</a></li>
+        <li><a href="#the-same-rejection-all-day">The same rejection, all day</a></li>
+        <li><a href="#a-guard-that-never-fired">A guard that never fired</a></li>
+        <li><a href="#what-i-got-wrong">What I got wrong</a></li>
+        <li><a href="#after-the-release">After the release</a></li>
+        <li><a href="#where-i-held-back">Where I held back</a></li>
+      </ol>
+    </nav>
+    </div>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

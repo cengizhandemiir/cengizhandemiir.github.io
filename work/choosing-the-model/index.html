@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choosing the model by measurement — Cengizhan Demir</title>
+<meta name="description" content="Strict replays of real AI alerts showed a non-reasoning model scoring 0/5 on a threshold alert and finding none of 33 true rows; a reasoning model routed through configuration scored 5/5 and 31/33, and chat went from 2/9 to 8/9.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/work/choosing-the-model/">
+<link rel="alternate" type="text/markdown" href="/work/choosing-the-model/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Choosing the model by measurement">
+<meta property="og:description" content="Prompt tweaks took a failing alert from 0/5 to 2/5. A reasoning model took it to 5/5, and chat from 2/9 to 8/9. A later switch was parked on the numbers.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/work/choosing-the-model/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/" aria-current="true">Work</a></li>
+        <li style="--n:1"><a href="/notes/">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+    <div class="post has-toc">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>Choosing the model by measurement</h1>
+        <p class="dek">After a provider migration, our scheduled AI alerts ran on a non-reasoning model and missed the rows they were written to find. Prompt tweaks reached 2/5. A reasoning model reached 5/5.</p>
+        <dl class="facts">
+          <div><dt>Shipped</dt><dd>October 2026</dd></div>
+          <div><dt>Stack</dt><dd>Python, LLM structured outputs, replay scoring</dd></div>
+          <div><dt>My part</dt><dd>Replays, scoring, model choice, rollout</dd></div>
+        </dl>
+      </header>
+
+      <h2 id="context">Context</h2>
+      <p>Heybooster customers can set up scheduled AI notifications: a prompt that runs over one of their reports and emails them when a condition is met. AI agents work the same way and email a written analysis. For notifications, only answers rated HIGH severity send an email, so a wrong answer either reaches a customer or silences an alert they asked for.</p>
+      <p>In October 2026 I moved every LLM call of this service to a new provider. The notifications then ran on its non-reasoning model.</p>
+
+      <h2 id="measuring">Measuring</h2>
+      <p>I replayed real notifications read-only and scored each run strictly against the report data.</p>
+      <ul>
+        <li><strong>A threshold alert scored 0/5.</strong> It drifted between brand and generic campaign scopes, counted values of 0.93–0.96 as below a 0.92 threshold, and wrote a title and severity that contradicted its own answer.</li>
+        <li><strong>A “conversions up, cost not up” alert had 33 true rows</strong>, and the model answered “none”. A column-selection step had also dropped the change-percentage columns in production; with them put back, the answer was still “none”. The same alert had scored 2/2 on the model we used before the migration.</li>
+        <li><strong>A backtest of 106 historical runs</strong> of one alert was right 97 times. Every run after a silent model switch was wrong.</li>
+        <li><strong>In AI agents</strong>, small KPI comparisons were fine, 12/12 on both models. Ranking and filtering over long tables scored 3/11, against 12/12 on the earlier model: it skipped the true ranks 3–6, made up ranks and drew claims the data did not support.</li>
+      </ul>
+      <aside class="sn">The output schema put <code>title</code> before <code>answer</code>, so the model wrote the title and severity first, and its answer then contradicted them.</aside>
+      <p>Before changing the model, I tried to fix the threshold alert with settings and prompt changes:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Threshold alert, strict replay</th><th class="n">Score</th></tr></thead>
+          <tbody>
+            <tr><td>Old model, as in production</td><td class="n b">0/5</td></tr>
+            <tr><td>Temperature 0</td><td class="n b">0/5</td></tr>
+            <tr><td>Full table instead of selected columns</td><td class="n b">1/5</td></tr>
+            <tr><td>Answer field first in the output schema</td><td class="n b">1/5</td></tr>
+            <tr><td>Temperature 0 and answer first</td><td class="n b">2/5</td></tr>
+            <tr><td>Plus “check every row literally”</td><td class="n b">2/5</td></tr>
+            <tr><td>Reasoning model</td><td class="n a">5/5</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>The best tweak reached 2/5. The failure was general for prompts that filter or compare rows, not for prompts that list the biggest items, so I stopped tuning the old model.</p>
+
+      <h2 id="what-i-shipped">What I shipped</h2>
+      <p>The new provider’s catalog had reasoning models with structured outputs. I deployed one and routed notifications, agents and the report chat to it through configuration. The deployment name comes from the environment, so changing the model is a configuration change, not a code change.</p>
+      <p>The new model accepts only the default temperature, so the runner stopped sending one. I also raised the run timeout from 170&#8239;s to 480&#8239;s. A higher reasoning effort gave no gain on these cases.</p>
+
+      <h2 id="proving-it">Proving it</h2>
+      <p>On the same replays, the threshold alert scored 5/5 and the 33-row alert found 31 of 33 rows with no false rows. The new model fixed 4 of 4 replayed agent failures.</p>
+      <p>The report chat had the same failure: the old model dropped rows and invented search terms in filters. On real chat prompts scored strictly, the new model was right on 8 of 9 against 2 of 9, with a median of 6.9&#8239;s per answer against 4.6&#8239;s. The change went live on 23 October.</p>
+
+      <figure class="fig wide">
+        <figcaption class="fig-head">
+          <span class="fig-n">Figure 1</span>
+          <span class="fig-title">Strict replays, old model and new model</span>
+          <span class="fig-sub">One dot per run, row or prompt. Filled: correct.</span>
+        </figcaption>
+        <div class="units">
+          <div class="u-row">
+            <div class="u-name">Threshold alert, strict score per run</div>
+            <div class="u-line"><span>Old</span><span class="dots"><i></i><i></i><i></i><i></i><i></i></span><span class="c">0/5</span></div>
+            <div class="u-line after"><span>New</span><span class="dots"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i></span><span class="c">5/5</span></div>
+          </div>
+          <div class="u-row">
+            <div class="u-name">“Conversions up, cost not up” alert, true rows found</div>
+            <div class="u-line"><span>Old</span><span class="dots small"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="c">0/33</span></div>
+            <div class="u-line after"><span>New</span><span class="dots small"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i></i><i></i></span><span class="c">31/33</span></div>
+          </div>
+          <div class="u-row">
+            <div class="u-name">Agent ranking and filtering failures, replayed</div>
+            <div class="u-line"><span>Old</span><span class="dots"><i></i><i></i><i></i><i></i></span><span class="c">0/4</span></div>
+            <div class="u-line after"><span>New</span><span class="dots"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i></span><span class="c">4/4</span></div>
+          </div>
+          <div class="u-row">
+            <div class="u-name">Report chat, real prompts</div>
+            <div class="u-line"><span>Old</span><span class="dots"><i class="y"></i><i class="y"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="c">2/9</span></div>
+            <div class="u-line after"><span>New</span><span class="dots"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i></i></span><span class="c">8/9</span></div>
+          </div>
+        </div>
+        <p class="fig-foot">Real notifications, agent tasks and chat prompts replayed read-only on production data, 22–23 October 2026. The new model reported no false rows on the 33-row alert.</p>
+      </figure>
+
+      <h2 id="what-broke">What broke</h2>
+      <p>The first correct answer broke the email. On the threshold alert, the new model rated severity LOW (the affected spend was 2.75%), and only HIGH sends an email. A correct answer would have silenced the alert the customer set up. I added one bullet on explicit alert conditions to the severity rubric. The alert went to HIGH in 5 of 5 runs, and the open-ended audits did not change.</p>
+
+      <h2 id="where-i-held-back">Where I held back</h2>
+      <p>I did not make the email fire on any detected change. 177 of the 200 email-gated notifications are open-ended “is there any…” audits, and they detect a change about 80% of the time; emailing on that alone would flood inboxes.</p>
+      <p>Two risks stayed open and written down: prompts over 272,000 tokens, which carry 51% of chat input tokens, were not tested on the new model, and aggregation charts over 1,000-row tables could not be plotted on it.</p>
+
+      <h2 id="a-switch-i-did-not-make">A switch I did not make</h2>
+      <p>The same week, I benchmarked two newer models for our tool-using chat agent, which runs on a different model, on 3 questions with one run each. The better of the two was 0–5&#8239;s faster in total, with close quality.</p>
+      <p>Both newer models sent the whole final answer in one burst at the end of the request, in all 9 final requests. The current model starts streaming about a second in. On the first question, text appeared after 3.6&#8239;s on the current model, and after 7–8&#8239;s and 13&#8239;s on the newer ones. Tool calls took at most 1.2&#8239;s per turn; the final-answer request, 5–12&#8239;s, set the pace. So the newer models felt slower even when the total time was equal or lower.</p>
+      <p>Lowering the reasoning effort barely changed latency. With no clear win until the burst is fixed, I parked the switch.</p>
+
+      <p class="backlink"><a href="/work/">All write-ups</a></p>
+    </article>
+  </main>
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#context">Context</a></li>
+        <li><a href="#measuring">Measuring</a></li>
+        <li><a href="#what-i-shipped">What I shipped</a></li>
+        <li><a href="#proving-it">Proving it</a></li>
+        <li><a href="#what-broke">What broke</a></li>
+        <li><a href="#where-i-held-back">Where I held back</a></li>
+        <li><a href="#a-switch-i-did-not-make">A switch I did not make</a></li>
+      </ol>
+    </nav>
+    </div>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

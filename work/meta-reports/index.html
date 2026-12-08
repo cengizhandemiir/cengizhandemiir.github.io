@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta reports, from minutes to seconds — Cengizhan Demir</title>
+<meta name="description" content="Every Meta query in our insight worker ran as an asynchronous report job. Synchronous-first queries, parallel periods and a page-size fix took the median from 17–28 s to 1.1–4.3 s.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/work/meta-reports/">
+<link rel="alternate" type="text/markdown" href="/work/meta-reports/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Meta reports, from minutes to seconds">
+<meta property="og:description" content="Synchronous-first queries, parallel periods and a page-size fix took the median Meta query from 17–28 s to 1.1–4.3 s.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/work/meta-reports/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/" aria-current="true">Work</a></li>
+        <li style="--n:1"><a href="/notes/">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+    <div class="post has-toc">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>Meta reports, from minutes to seconds</h1>
+        <p class="dek">Every Meta query in our insight worker ran as an asynchronous report job, and paid Meta’s queue twice per report. Most of them did not need to.</p>
+        <dl class="facts">
+          <div><dt>Shipped</dt><dd>October 2026</dd></div>
+          <div><dt>Stack</dt><dd>Python, Meta Marketing API, AWS Lambda</dd></div>
+          <div><dt>My part</dt><dd>Profiling, design, code, rollout</dd></div>
+        </dl>
+      </header>
+
+      <h2 id="context">Context</h2>
+      <p>Heybooster runs scheduled “insights” over a customer’s ad and analytics accounts. Each insight definition says which APIs to query, how to merge the results and what to compute. A Python worker on AWS Lambda does the fetching, and the same worker serves on-demand runs.</p>
+      <p>In October 2026 we added custom date ranges: a user picks a range in the app and waits while the report is built. Waiting made slowness visible. A custom-range report took about 25&#8239;seconds, and the heaviest Meta queries on large accounts took two minutes or more.</p>
+
+      <h2 id="measuring-first">Measuring first</h2>
+      <aside class="sn">Report jobs exist for queries Meta considers too heavy to answer inline. The worker used them for everything because earlier synchronous attempts had hit Meta’s “too heavy” errors on large accounts.</aside>
+      <p>I wrapped the Meta SDK’s API calls and the HTTP layer in a profiler and ran real insight definitions read-only against production accounts. Three things came out of it:</p>
+      <ul>
+        <li>Rate limits were not the cause. The app used 0.04% of its allowance.</li>
+        <li>Every Meta query ran as an asynchronous report job, polled every half second. Meta’s queue took 16–23&#8239;s per job before the result was ready.</li>
+        <li>The current and the comparison period ran one after the other, so every report paid that queue twice.</li>
+      </ul>
+      <p>The same query run synchronously took 5–8&#8239;s and returned the same table. I checked that by comparing the md5 of both outputs, not by eye.</p>
+
+      <h2 id="what-i-built">What I built</h2>
+      <ul>
+        <li><strong>Synchronous first, report job as fallback.</strong> The worker now asks for 500-row pages synchronously and falls back to a report job when Meta returns one of its “too heavy” error codes, or when the synchronous query runs past a 45-second budget.</li>
+        <li><strong>Both periods in parallel</strong>, on two threads.</li>
+        <li><strong>An action-type filter</strong>, so Meta returns only the conversion types the insight asks for instead of every action on the account.</li>
+        <li><strong>An early exit on failed jobs.</strong> When Meta marked a report job as failed, the worker used to keep polling for up to 500&#8239;s.</li>
+      </ul>
+      <aside class="sn">Asset breakdowns stay on report jobs: in synchronous responses Meta orders the fields of each asset differently, and I did not want a table that differs only in key order.</aside>
+      <p>None of this changes what an insight definition looks like. The change sits in one module of the worker, so every scheduled run got it too, not only custom ranges.</p>
+
+      <h2 id="proving-the-tables-did-not-change">Proving the tables did not change</h2>
+      <p>A faster query that returns different numbers is a regression, not a speed-up. Before merging, I ran every query shape the insights use through the old and the new path on a set of production accounts and compared the tables row by row.</p>
+      <p>The median time per query shape went from 17–28&#8239;s to 1.1–4.3&#8239;s. Every difference between the two runs had an explanation I could write down: results with zero rows, live data changing between the two runs, old runs that had failed, and a column order that the change fixed. The action-type filter had one known edge effect, a handful of conversions on accounts with hundreds of thousands; I accepted it and wrote it down in the pull request.</p>
+
+      <figure class="fig wide">
+        <figcaption class="fig-head">
+          <span class="fig-n">Figure 1</span>
+          <span class="fig-title">Query time, before and after</span>
+          <span class="fig-sub">Seconds, log scale. <span class="key before"></span>before <span class="key after"></span>after. A bar is a range across query shapes or accounts.</span>
+        </figcaption>
+        <div class="dp">
+          <div class="dp-row">
+            <div class="dp-name">Median per query shape<small>17–28&#8239;s → <span class="a">1.1–4.3&#8239;s</span> · parity run</small></div>
+            <div class="dp-track"><i class="gl" style="--p:40.37"></i><i class="gl" style="--p:71.79"></i><span class="span" style="--a:25.57;--b:49.67"></span><span class="mk before" style="--l:49.67;--r:58.42"></span><span class="mk after" style="--l:1.67;--r:25.57"></span></div>
+          </div>
+          <div class="dp-row">
+            <div class="dp-name">Heavy ad × age × gender query<small>113–142&#8239;s → <span class="a">about 25&#8239;s</span></small></div>
+            <div class="dp-track"><i class="gl" style="--p:40.37"></i><i class="gl" style="--p:71.79"></i><span class="span" style="--a:56.43;--b:82.88"></span><span class="mk before" style="--l:82.88;--r:86.89"></span><span class="mk after" style="--l:56.43;--r:56.43"></span></div>
+          </div>
+          <div class="dp-row">
+            <div class="dp-name">Heaviest query, largest account<small>226&#8239;s → <span class="a">29&#8239;s</span></small></div>
+            <div class="dp-track"><i class="gl" style="--p:40.37"></i><i class="gl" style="--p:71.79"></i><span class="span" style="--a:59.04;--b:95.03"></span><span class="mk before" style="--l:95.03;--r:95.03"></span><span class="mk after" style="--l:59.04;--r:59.04"></span></div>
+          </div>
+          <div class="dp-row">
+            <div class="dp-name">Reading one report job, 16,609 rows<small>236.6&#8239;s → <span class="a">24.2&#8239;s</span> · the page-size fix</small></div>
+            <div class="dp-track"><i class="gl" style="--p:40.37"></i><i class="gl" style="--p:71.79"></i><span class="span" style="--a:55.86;--b:95.84"></span><span class="mk before" style="--l:95.84;--r:95.84"></span><span class="mk after" style="--l:55.86;--r:55.86"></span></div>
+          </div>
+          <div class="dp-row">
+            <div class="dp-name">Custom-range report in the app<small>about 25&#8239;s → <span class="a">12&#8239;s</span> · test account</small></div>
+            <div class="dp-track"><i class="gl" style="--p:40.37"></i><i class="gl" style="--p:71.79"></i><span class="span" style="--a:43.57;--b:56.43"></span><span class="mk before" style="--l:56.43;--r:56.43"></span><span class="mk after" style="--l:43.57;--r:43.57"></span></div>
+          </div>
+        </div>
+        <div class="dp-axis" aria-hidden="true">
+          <span></span>
+          <span class="ticks"><span style="--p:0">1&#8239;s</span><span style="--p:40.37">10&#8239;s</span><span style="--p:71.79">1&#8239;min</span><span style="--p:100">5&#8239;min</span></span>
+        </div>
+        <p class="fig-foot">Measured on production accounts, read-only, October 2026. The custom-range figure is end to end in the app; the others are single worker queries.</p>
+      </figure>
+
+      <h2 id="what-i-got-wrong">What I got wrong</h2>
+      <p>On the day of the deploy, a heavy product query took 268&#8239;s. I found that the Meta session had no HTTP timeout, added one, and wrote in the pull request that synchronous pages could hang.</p>
+      <p>That explanation was wrong. The long waits were on the fallback path: <code>get_result()</code> read report-job results in the SDK’s default pages of 25 rows. On a 16,609-row table that is 665 requests and 236.6&#8239;s of reading. With 500-row pages it is 34 requests and 24.2&#8239;s.</p>
+      <p>I fixed the page size in a second pull request. Then I edited the first pull request’s description and the ticket, with a visible correction note, so nobody reading them later would trust the wrong cause. The timeout stayed; it was harmless and still useful.</p>
+
+      <h2 id="where-i-held-back">Where I held back</h2>
+      <p>GA4 had the same pattern of sequential periods. Before copying the fix, I checked the logs: scheduled runs already hit GA4’s limit on concurrent requests. So the periods run in parallel only for on-demand runs, where a person is waiting, and scheduled runs stay sequential.</p>
+
+      <h2 id="across-the-fleet">Across the fleet</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Worker, all scheduled runs</th><th class="n">4 days before</th><th class="n">2 days after</th></tr></thead>
+          <tbody>
+            <tr><td>Lambda duration, median</td><td class="n b">6.9–7.3&#8239;s</td><td class="n a">5.8–6.1&#8239;s</td></tr>
+            <tr><td>Lambda duration, p95</td><td class="n b">85–92&#8239;s</td><td class="n a">about 61&#8239;s</td></tr>
+            <tr><td>“async get result” errors per day</td><td class="n b">about 250</td><td class="n a">about 122</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="afterwards-a-lookup-that-failed-every-night">Afterwards: a lookup that failed every night</h2>
+      <aside class="sn">Meta’s error subcodes carry the real reason. Our log lines kept only the message, so the two failures looked like one vague error.</aside>
+      <p>Later that month, a lookup of paused ads was failing about 190 times a day on large accounts with two opaque messages, “Invalid parameter” and “Service temporarily unavailable”. A read-only probe across the accounts that run those insights showed they were Meta’s “too many rows” and “synchronous timeout” subcodes, and that the number of paused ads did not predict which accounts failed.</p>
+      <p>The fix retries the lookup as a report job, fetches a single page sorted by spend, reads the results on ten threads, and puts Meta’s subcode into every error message. Lookup failures went to zero from the day it shipped, and the slowest accounts went from 98 to 40&#8239;s, 56 to 7.5&#8239;s and 87 to 37&#8239;s.</p>
+
+      <h2 id="what-i-would-do-differently">What I would do differently</h2>
+      <p>Profile every leg of the path, including reading results. I had measured the queue and the synchronous call carefully, and the 25-row pages hid behind an explanation that sounded right.</p>
+
+      <p class="backlink"><a href="/work/">All write-ups</a></p>
+    </article>
+  </main>
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#context">Context</a></li>
+        <li><a href="#measuring-first">Measuring first</a></li>
+        <li><a href="#what-i-built">What I built</a></li>
+        <li><a href="#proving-the-tables-did-not-change">Proving the tables did not change</a></li>
+        <li><a href="#what-i-got-wrong">What I got wrong</a></li>
+        <li><a href="#where-i-held-back">Where I held back</a></li>
+        <li><a href="#across-the-fleet">Across the fleet</a></li>
+        <li><a href="#afterwards-a-lookup-that-failed-every-night">Afterwards: a lookup that failed every night</a></li>
+        <li><a href="#what-i-would-do-differently">What I would do differently</a></li>
+      </ol>
+    </nav>
+    </div>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

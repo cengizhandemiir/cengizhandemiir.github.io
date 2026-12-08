@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streaming does not help when the prompt is the bottleneck — Cengizhan Demir</title>
+<meta name="description" content="On a prompt of about 412k tokens the first streamed chunk came after 23–53 s, and every chunk arrived within a millisecond. A 24-token control streamed its first chunk in 0.81 s.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/notes/streaming-big-prompt/">
+<link rel="alternate" type="text/markdown" href="/notes/streaming-big-prompt/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Streaming does not help when the prompt is the bottleneck">
+<meta property="og:description" content="With 412k tokens in, the whole answer arrived in one burst at the end. Time to first byte measured before building a streaming endpoint.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/notes/streaming-big-prompt/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/">Work</a></li>
+        <li style="--n:1"><a href="/notes/" aria-current="true">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+    <div class="post has-toc">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>Streaming does not help when the prompt is the bottleneck</h1>
+        <p class="meta">Note · <time datetime="2026-05-21">21 May 2026</time></p>
+      </header>
+
+      <p>Our AI assistant could interpret a report dashboard on request. The dashboard’s data went into the prompt, about 412k tokens for the one I tested, and the answer appeared all at once after close to a minute. The ticket asked me to research streaming the answer, so the wait would feel shorter.</p>
+      <p>Before building an endpoint, I measured the stream itself: the time to the first chunk, and how far apart the chunks arrived.</p>
+
+      <h2 id="what-i-measured">What I measured</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Prompt and setup</th><th class="n">First chunk</th><th>Chunks</th></tr></thead>
+          <tbody>
+            <tr><td>About 412k tokens, default thinking</td><td class="n b">53&#8239;s</td><td>All within &lt;&#8239;1&#8239;ms</td></tr>
+            <tr><td>About 412k tokens, thinking budget of 128 tokens</td><td class="n b">33&#8239;s</td><td>All within &lt;&#8239;1&#8239;ms</td></tr>
+            <tr><td>About 412k tokens, a faster model, no thinking</td><td class="n b">23&#8239;s</td><td>21, all within &lt;&#8239;1&#8239;ms</td></tr>
+            <tr><td>24 tokens, sent straight to the provider</td><td class="n a">0.81&#8239;s</td><td>11, 186&#8239;ms apart on average</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>With the big prompt, nothing came for 23–53&#8239;s, and then the whole answer arrived in one burst. The 24-token control, a request to count from 1 to 100, streamed the way streaming should: a first chunk after 0.81&#8239;s, then a chunk every 186&#8239;ms on average, at most 400&#8239;ms apart.</p>
+
+      <h2 id="where-the-time-went">Where the time went</h2>
+      <p>The control shows that the streaming itself worked. With 412k tokens in, the time went into processing the input before any output, and the last chunk arrived with the first. A streamed answer would have appeared no sooner than a whole one.</p>
+      <p>I ruled out three other explanations. A faster model burst the same way. A smaller thinking budget cut the wait by 20&#8239;s but did not change the pattern. And our own Flask server was not buffering the stream: with it bypassed, the pattern was the same.</p>
+
+      <h2 id="what-we-did-instead">What we did instead</h2>
+      <p>We did not build a streaming endpoint. It would have added code and changed nothing a user could see. Turning thinking down shortened the wait on its own. The real lever is the size of the prompt, and that is a separate question with its own trade-off between speed and the quality of the analysis.</p>
+      <p>The check I would run again before any streaming work: on a real prompt, log the time to the first chunk and the gaps between chunks, next to a tiny control prompt. If the chunks arrive together at the end, the time is going into reading the input, and only a smaller prompt will help.</p>
+
+      <p class="backlink"><a href="/notes/">All notes</a></p>
+    </article>
+  </main>
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#what-i-measured">What I measured</a></li>
+        <li><a href="#where-the-time-went">Where the time went</a></li>
+        <li><a href="#what-we-did-instead">What we did instead</a></li>
+      </ol>
+    </nav>
+    </div>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

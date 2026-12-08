@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Türkçe karakterler ve ensure_ascii — Cengizhan Demir</title>
+<meta name="description" content="Elasticsearch’teki rapor belgelerinin yaklaşık %51’i Türkçe harfleri JSON kaçışı olarak saklıyordu, bu yüzden Türkçe kelimeler aramada eşleşmiyordu. Çözüm, üç yazıcıda ensure_ascii=False oldu.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/notes/ensure-ascii/">
+<link rel="alternate" type="text/markdown" href="/notes/ensure-ascii/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Türkçe karakterler ve ensure_ascii">
+<meta property="og:description" content="json.dumps varsayılanı Türkçe harfleri \uXXXX olarak yazıyordu; belgelerin yaklaşık %51’inde Türkçe kelimeler aramada bulunamıyordu.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/notes/ensure-ascii/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/tr/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/" hreflang="en">Yazılar</a></li>
+        <li style="--n:1"><a href="/notes/" hreflang="en" aria-current="true">Notlar</a></li>
+        <li style="--n:2"><a href="/tr/hakkimda/">Hakkımda</a></li>
+        <li style="--n:3"><a href="/cv/" hreflang="en">Özgeçmiş</a></li>
+        <li style="--n:4"><a href="/now/" hreflang="en">Şu an</a></li>
+        <li class="lang-m" style="--n:5"><a href="/" lang="en" hreflang="en">English</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/" lang="en" hreflang="en" title="English">EN</a>
+      <button class="pill theme-btn" type="button" data-labels="Otomatik|Açık|Koyu" aria-label="Tema: Otomatik"><span class="dot" aria-hidden="true"></span><span class="theme-l">Otomatik</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menü</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+    <div class="post has-toc">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>Türkçe karakterler ve ensure_ascii</h1>
+        <p class="meta">Not · <time datetime="2026-11-17">17 Kasım 2026</time></p>
+      </header>
+
+      <p>Yapay zekâ asistanımızın rapor araması tablo satırlarının içinde de kelime arıyor. Türkçe harf içeren kelimelerde ise sonuç çoğu zaman boş dönüyordu: “kişisel” diye aradığınızda, içinde “Kişisel” geçen tablolar gelmiyordu.</p>
+
+      <h2 id="sebep-varsayilan-deger">Sebep: varsayılan değer</h2>
+      <p>Raporları Elasticsearch’e yazan servis, tabloları <code>json.dumps</code> ile tek bir metne çevirip saklıyordu. Python’da <code>ensure_ascii</code> varsayılan olarak <code>True</code>; ASCII dışındaki her harf <code>\uXXXX</code> kaçışına dönüşüyor:</p>
+<pre><code>&gt;&gt;&gt; print(json.dumps("şık"))
+"\u015f\u0131k"
+&gt;&gt;&gt; print(json.dumps("şık", ensure_ascii=False))
+"şık"</code></pre>
+      <p>İki çıktı da geçerli JSON ve <code>json.loads</code> ikisinden de aynı “şık” kelimesini geri veriyor. Sorun, bu metnin Elasticsearch’te bir metin alanı olarak durması. Analyzer’ın önünde artık çözülecek bir JSON yok, düz bir karakter dizisi var. Ters bölü işareti kelimeyi ikiye bölüyor: <code>Ki\u015fisel</code>, <code>ki</code> ve <code>u015fisel</code> diye iki token oluyor. Dizinde “kişisel” diye bir token hiç oluşmadığı için arama onu bulamıyor.</p>
+      <p>Elasticsearch’teki belgelerin yaklaşık %51’i bu kaçışları taşıyordu. Aynı tabloları yeniden yazan iki yer daha, aynı varsayılanla aynı biçimi üretiyordu.</p>
+
+      <h2 id="degistirmeden-once">Değiştirmeden önce</h2>
+      <p>Kaçışlı biçime güvenen bir okuyucu var mı diye baktım:</p>
+      <ul>
+        <li>MongoDB’deki kopya zaten ham Unicode harflerle, yerel bir liste olarak duruyor.</li>
+        <li>Elasticsearch’ten okuyan her yer metni <code>json.loads</code> ile çözüyor; çözülmüş değer iki biçimde de aynı.</li>
+        <li><code>ensure_ascii</code> deponun geçmişinde hiç geçmiyordu. Yani bu bilinçli bir tercih değil, varsayılandı.</li>
+        <li>Elasticsearch istemcisi isteğin dış gövdesini zaten <code>ensure_ascii=False</code> ile yazıyordu; başlık gibi alanlar bugün de ham Türkçe gidiyor.</li>
+      </ul>
+      <p>Tek gerçek risk, eşi olmayan bir vekil karakterdi (lone surrogate). Kaçışlı yazımda <code>\ud83d</code> olarak zararsızca geçiyor; <code>ensure_ascii=False</code> ise onu olduğu gibi bırakıyor ve katı bir UTF-8 kodlaması bu metni reddediyor. Emoji içeren 300 belgede ve düzenli ifadeyle bulduğum 40 adayda bu karakterden hiç çıkmadı.</p>
+
+      <h2 id="duzeltme">Düzeltme</h2>
+      <p>Üç yazıcıda da <code>json.dumps(..., ensure_ascii=False)</code>. Gerçek bir üretim içgörüsünü düzeltilmiş koddan geçirdim: Türkçe harfler ham yazıldı ve <code>json.loads</code> sonrasında satırlar birebir aynı çıktı.</p>
+      <p>Eski belgeler için ayrı bir taşıma gerekmedi. Rapor dizini yalnızca yaklaşık 18–21 gün geriye gidiyor, kaçışlı belgeler bu süre içinde kendiliğinden düşüyor.</p>
+      <p>Aynı haftaki arama işinin tamamı <a href="/work/report-search/" lang="en" hreflang="en">Report search in 300&#8239;ms</a> yazısında (İngilizce).</p>
+
+      <p class="backlink"><a href="/notes/">Tüm notlar</a></p>
+    </article>
+  </main>
+    <nav class="toc" aria-label="Bu sayfada">
+      <p>Bu sayfada</p>
+      <ol>
+        <li><a href="#sebep-varsayilan-deger">Sebep: varsayılan değer</a></li>
+        <li><a href="#degistirmeden-once">Değiştirmeden önce</a></li>
+        <li><a href="#duzeltme">Düzeltme</a></li>
+      </ol>
+    </nav>
+    </div>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Önce ölç,<br>sonra kodu değiştir<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Künye</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Kullandıklarım</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown hâli</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · İstanbul</span><span>Son güncelleme 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

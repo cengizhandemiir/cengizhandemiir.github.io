@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Answers that survive a four-minute turn — Cengizhan Demir</title>
+<meta name="description" content="A customer’s 269 s AI answer finished on the server and never reached the browser. An SSE ping every 15 s and a server-side save fixed it: in replays, 3 pings covered 54.7 s of silence and a turn cut at 29.8 s was still saved.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/work/long-turns/">
+<link rel="alternate" type="text/markdown" href="/work/long-turns/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Answers that survive a four-minute turn">
+<meta property="og:description" content="An SSE ping every 15 s and a server-side save, after a customer’s 269 s answer was lost between the server and the browser.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/work/long-turns/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/" aria-current="true">Work</a></li>
+        <li style="--n:1"><a href="/notes/">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+    <div class="post has-toc">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>Answers that survive a four-minute turn</h1>
+        <p class="dek">A customer’s answer finished on our server after 269 seconds and never reached the browser. The stream had been silent for too long, and only the browser could save the turn.</p>
+        <dl class="facts">
+          <div><dt>Shipped</dt><dd>November 2026</dd></div>
+          <div><dt>Stack</dt><dd>Python, FastAPI, SSE, MongoDB</dd></div>
+          <div><dt>My part</dt><dd>Diagnosis, fix, replays, recovery</dd></div>
+        </dl>
+      </header>
+
+      <h2 id="context">Context</h2>
+      <p>Part of our AI assistant answers questions by querying a customer’s ad account live. It streams to the browser over server-sent events (SSE): text as the model writes it, an event for each tool call and result, then <code>done</code> with the full response. After <code>done</code>, the browser saved the conversation.</p>
+      <p>Some turns are long. The model calls tools, reads what comes back, calls more, and then writes a table. A turn can take minutes.</p>
+
+      <h2 id="how-i-found-it">How I found it</h2>
+      <p>In November a customer’s turn ran for 269&#8239;s. The server logged it as complete, with no error and an answer of about 15,700 characters. The browser never received a single event and showed its thinking state for more than 26 minutes. In the database, the conversation ended at the previous turn.</p>
+      <p>Four things lined up:</p>
+      <ul>
+        <li>The stream sent no bytes until the first tool call. Text the model wrote before that was buffered, and its thinking was never streamed.</li>
+        <li>There was no heartbeat. Something between the customer and us dropped the idle connection without closing it. It was not on our side: our nginx allowed 450&#8239;s.</li>
+        <li>The browser did not notice. Its read loop had no timeout.</li>
+        <li>Only the browser saved the conversation, and only after <code>done</code>. No <code>done</code>, no save.</li>
+      </ul>
+      <aside class="sn">The usage log records every model call with its response and conversation id. That is where the lost answer was still sitting.</aside>
+      <p>The answer itself was not gone. I found it in the usage log and wrote the lost turn back into the customer’s conversation.</p>
+      <p>Then I checked how exposed we were. Of all turns in the previous 7 days, this was the only answer a customer lost. But 6% had run over 120&#8239;s and 2% over 240&#8239;s, so it was likely to happen again.</p>
+
+      <h2 id="what-i-built">What I built</h2>
+      <ul>
+        <li><strong>A ping.</strong> When 15&#8239;s pass without an event, the stream sends <code>: ping</code>. In SSE a line that starts with a colon is a comment: it puts bytes on the wire, and clients skip it. The frontend needed no change.</li>
+        <li><strong>A server-side save.</strong> When a turn belongs to an existing conversation, the server writes the finished turn before it sends <code>done</code>. The browser’s own save after <code>done</code> writes the same content, so the two writers agree and the save is idempotent.</li>
+      </ul>
+      <p>The ping is a timeout on the event queue:</p>
+<pre><code>async def frames():
+    while True:
+        try:
+            name, data = await asyncio.wait_for(events.get(), _PING_SECONDS)
+        except TimeoutError:
+            yield ": ping\n\n"
+            continue
+        yield f"event: {name}\ndata: {json.dumps(data, ensure_ascii=False, default=str)}\n\n"
+        if name in ("done", "error"):
+            return</code></pre>
+
+      <h2 id="proving-it">Proving it</h2>
+      <p>I replayed the customer’s exact message against the fixed branch, running locally on production data, on test copies of the conversation that I deleted afterwards. I read the stream with a client that timestamps every frame.</p>
+      <ul>
+        <li><strong>Client stays connected.</strong> The turn took 216.8&#8239;s. The first event arrived at 54.7&#8239;s, the same kind of opening silence that had killed the original connection, and three pings filled it.</li>
+        <li><strong>Connection cut mid-turn.</strong> I dropped the connection at 29.8&#8239;s. The server kept working, and 242&#8239;s later the turn was in the database.</li>
+        <li><strong>A new chat.</strong> No server-side create, and 0 duplicate turns.</li>
+      </ul>
+
+      <figure class="fig wide">
+        <figcaption class="fig-head">
+          <span class="fig-n">Figure 1</span>
+          <span class="fig-title">The replayed turn, frame by frame</span>
+          <span class="fig-sub">Seconds since the request. <span class="key after"></span>new <code>: ping</code> comments <span class="key before"></span>events the stream already sent. Before the fix, the first byte would have come with the first tool call at 54.7&#8239;s.</span>
+        </figcaption>
+        <div>
+          <div class="wf-axis" aria-hidden="true">
+            <span></span>
+            <span class="ticks"><span style="--p:0">0</span><span style="--p:25">1&#8239;min</span><span style="--p:50">2&#8239;min</span><span style="--p:75">3&#8239;min</span><span style="--p:100">4&#8239;min</span></span>
+            <span></span>
+          </div>
+          <div class="wf-row"><span class="tool">: ping</span><span class="wf-track"><i class="live" style="--s:7.38;--w:0"></i></span><span class="dur">17.7&#8239;s</span></div>
+          <div class="wf-row"><span class="tool">: ping</span><span class="wf-track"><i class="live" style="--s:13.63;--w:0"></i></span><span class="dur">32.7&#8239;s</span></div>
+          <div class="wf-row"><span class="tool">: ping</span><span class="wf-track"><i class="live" style="--s:19.88;--w:0"></i></span><span class="dur">47.7&#8239;s</span></div>
+          <div class="wf-row"><span class="tool">tool calls</span><span class="wf-track"><i style="--s:22.79;--w:15.87"></i></span><span class="dur">54.7&#8239;s</span></div>
+          <div class="wf-row"><span class="tool">: ping</span><span class="wf-track"><i class="live" style="--s:44.92;--w:0"></i></span><span class="dur">107.8&#8239;s</span></div>
+          <div class="wf-row"><span class="tool">done</span><span class="wf-track"><i style="--s:90.33;--w:0"></i></span><span class="dur">216.8&#8239;s</span></div>
+        </div>
+        <p class="fig-foot">Local replay of the lost message on production data, 19 November 2026. Tool calls and results ran from 54.7 to 92.8&#8239;s. After the ping at 107.8&#8239;s the model streamed text until <code>done</code>, so no further ping was needed.</p>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Replay</th><th>Before the fix</th><th>After</th></tr></thead>
+          <tbody>
+            <tr><td>54.7&#8239;s with no event at the start of a turn</td><td class="b">0 bytes</td><td class="a">3 pings</td></tr>
+            <tr><td>Connection cut at 29.8&#8239;s</td><td class="b">Turn lost</td><td class="a">Turn saved<span class="d">in the database 242&#8239;s later</span></td></tr>
+            <tr><td>First turn of a new chat</td><td class="b">Saved by the browser</td><td class="a">Saved by the browser<span class="d">0 duplicate turns</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="where-i-held-back">Where I held back</h2>
+      <p>The first turn of a new chat is still saved only by the browser. A server-side create would duplicate the browser’s own save, which has no conversation id yet. Sending the new id in <code>done</code> would change the contract with the frontend, so I left it out of this fix.</p>
+      <aside class="sn">An SSE comment produces no event in the client, so a timer that counts events would fire in the middle of a healthy, pinging stream.</aside>
+      <p>A teammate added the other half on the frontend: a stall timeout of about 60&#8239;s. It counts bytes, not events, because a ping produces no event.</p>
+      <p>The change went to production the same day. At that point the evidence was the replays: I had not seen a ping or a server-side save on a live production turn.</p>
+
+      <p class="backlink"><a href="/work/">All write-ups</a></p>
+    </article>
+  </main>
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#context">Context</a></li>
+        <li><a href="#how-i-found-it">How I found it</a></li>
+        <li><a href="#what-i-built">What I built</a></li>
+        <li><a href="#proving-it">Proving it</a></li>
+        <li><a href="#where-i-held-back">Where I held back</a></li>
+      </ol>
+    </nav>
+    </div>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

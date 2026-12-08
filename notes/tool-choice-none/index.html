@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tool_choice: none is not an answer — Cengizhan Demir</title>
+<meta name="description" content="When an agent ran out of tool steps, forcing tool_choice none gave an answer of 0 characters. One added instruction gave 1,339, and at a 2-step limit the model said it could not open the tables instead of inventing figures.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/notes/tool-choice-none/">
+<link rel="alternate" type="text/markdown" href="/notes/tool-choice-none/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="tool_choice: none is not an answer">
+<meta property="og:description" content="Forbidding tools on an agent’s last step gave 0 characters. Asking for the answer gave 1,339.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/notes/tool-choice-none/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/">Work</a></li>
+        <li style="--n:1"><a href="/notes/" aria-current="true">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+    <div class="post has-toc">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1><code>tool_choice: none</code> is not an answer</h1>
+        <p class="meta">Note · <time datetime="2026-11-17">17 November 2026</time></p>
+      </header>
+
+      <p>Our AI assistant answers in a loop: the model calls a tool, reads the result, calls another, and stops when it has an answer. The loop has a step limit, 8 in production. When a turn hit the limit, the loop ended with an error and no text, and the user saw “Stopped after 8 tool steps”.</p>
+      <p>One of the first customers on the new assistant got two empty answers that way. The main cause was a separate bug that dropped every table from a tool result, so the model kept retrying. But a turn that runs out of steps should still end with an answer.</p>
+
+      <h2 id="the-obvious-fix-produced-nothing">The obvious fix produced nothing</h2>
+      <p>On the last step, tell the API that no tool may be called: <code>tool_choice</code> set to <code>none</code>. I replayed a real chat locally against production data with only that change. The model ran 8 steps and 11 tool calls, then ended its turn with 0 characters of text.</p>
+      <p>Forbidding tools took one option away. It did not ask for an answer.</p>
+
+      <h2 id="one-sentence-more">One sentence more</h2>
+      <p>The fix also appends a text block to the last message, after the tool results:</p>
+<pre><code>if steps &gt;= max_steps:
+    stream_kwargs["tool_choice"] = {"type": "none"}
+    messages[-1]["content"].append(
+        {"type": "text", "text": "No tool calls left. Answer now from the results above."}
+    )</code></pre>
+      <p>On the same replay, after 8 steps, the model wrote a 1,339-character answer.</p>
+      <p>The old error branch stayed, for the case where the API returns a tool call anyway. The production change was 7 lines added and 1 removed, plus one test that fails without it.</p>
+
+      <h2 id="does-it-make-things-up">Does it make things up?</h2>
+      <p>An instruction to answer now could just as well produce invented numbers. So I lowered the limit to 2 steps and replayed three real chats. All three ended with text, of 1,330, 1,086 and 1,647 characters. With that little room, the model said plainly that it could not open the tables, and it did not invent figures.</p>
+      <p>Two more cases behaved the same way. An alert run with a structured output schema and a question I wrote, at 2 steps, still returned JSON that validated against the schema. A chat at a 1-step limit answered with an 883-character text suggestion.</p>
+
+      <h2 id="what-production-can-show">What production can show</h2>
+      <p>The step limit in production is fixed at 8, and saved turns do not record how many steps they took, so I could not force this path live. It runs only when a real chat needs more than 8 steps. The evidence is the replays.</p>
+
+      <p class="backlink"><a href="/notes/">All notes</a></p>
+    </article>
+  </main>
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#the-obvious-fix-produced-nothing">The obvious fix produced nothing</a></li>
+        <li><a href="#one-sentence-more">One sentence more</a></li>
+        <li><a href="#does-it-make-things-up">Does it make things up?</a></li>
+        <li><a href="#what-production-can-show">What production can show</a></li>
+      </ol>
+    </nav>
+    </div>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

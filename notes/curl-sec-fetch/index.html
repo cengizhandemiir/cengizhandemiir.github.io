@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>curl does not send Sec-Fetch headers — Cengizhan Demir</title>
+<meta name="description" content="A CDN redirect carrying Cross-Origin-Resource-Policy: same-origin stopped our videos in Chrome while curl got 206. The browser enforces the policy on no-cors media requests; curl neither enforces it nor sends Sec-Fetch headers.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/notes/curl-sec-fetch/">
+<link rel="alternate" type="text/markdown" href="/notes/curl-sec-fetch/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="curl does not send Sec-Fetch headers">
+<meta property="og:description" content="Why a CDN’s Cross-Origin-Resource-Policy header broke video in Chrome and passed every curl test.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/notes/curl-sec-fetch/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/">Work</a></li>
+        <li style="--n:1"><a href="/notes/" aria-current="true">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+    <div class="post has-toc">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>curl does not send Sec-Fetch headers</h1>
+        <p class="meta">Note · <time datetime="2026-11-25">25 November 2026</time></p>
+      </header>
+
+      <p>Competitor video ads in our app stopped opening. The <code>&lt;video&gt;</code> element reported error code 4, <code>MEDIA_ERR_SRC_NOT_SUPPORTED</code>, which reads like a broken file. The same link fetched with curl returned <code>206 Partial Content</code>. The file was fine.</p>
+
+      <h2 id="what-the-browser-did">What the browser did</h2>
+      <p>Chrome’s network log had the real error, on the first hop: <code>net::ERR_BLOCKED_BY_RESPONSE.NotSameOrigin</code>. The stored link pointed at the CDN’s regional host, which answered with a <code>302</code> carrying this header:</p>
+<pre><code>Cross-Origin-Resource-Policy: same-origin</code></pre>
+      <p>A <code>&lt;video src&gt;</code> without a <code>crossorigin</code> attribute makes a no-cors request. Our page and the CDN are different origins, so every response is cross-origin. On a no-cors request the browser checks each response’s <code>Cross-Origin-Resource-Policy</code>, and <code>same-origin</code> allows only pages on the CDN’s own origin. The browser turns that response into a network error. The redirect is never followed, no bytes reach the player, and the element only learns that its source failed.</p>
+      <p>The browser also describes the request to the server with fetch metadata headers. A <code>&lt;video&gt;</code> on our page loading a file from the CDN sends:</p>
+<pre><code>Sec-Fetch-Site: cross-site
+Sec-Fetch-Mode: no-cors
+Sec-Fetch-Dest: video</code></pre>
+
+      <h2 id="why-curl-could-not-see-it">Why curl could not see it</h2>
+      <ul>
+        <li>The policy is enforced by the browser, not the server. To curl, <code>Cross-Origin-Resource-Policy</code> is one more header line, and it carries on.</li>
+        <li>curl sends none of the <code>Sec-Fetch-*</code> headers, so its request does not describe itself the way the browser’s does. A curl test is a test of a different request.</li>
+      </ul>
+      <p>A <code>206</code> from curl proved the bytes were reachable. It said nothing about whether a page on another origin may use them. The test that found the problem was a real <code>&lt;video&gt;</code> element on our own origin, in Chrome.</p>
+
+      <h2 id="why-crossorigin-anonymous-does-not-help">Why <code>crossorigin="anonymous"</code> does not help</h2>
+      <p>The attribute turns the load into a CORS request. Then every response in the chain, the <code>302</code> included, must carry <code>Access-Control-Allow-Origin</code>. The <code>302</code> carried none, so the attribute would have broken the links that still worked.</p>
+
+      <h2 id="what-worked">What worked</h2>
+      <p>The redirect only swapped the host; path and query stayed the same. The target host answers with:</p>
+<pre><code>Cross-Origin-Resource-Policy: cross-origin
+Access-Control-Allow-Origin: *</code></pre>
+      <p>So the API now serves each stored link from that host directly. In real Chrome, links with the new query parameter went from 0/56 to 56/56 playing, and links without it played 28/28 before and after. The share of links with that parameter had been about 1–10% until 24 November, then 48% on the 25th and 53% the day after.</p>
+      <p>The whole story, including a nightly crawl that had stopped finishing, is in <a href="/work/competitor-video/">Competitor video ads that play</a>.</p>
+
+      <p class="backlink"><a href="/notes/">All notes</a></p>
+    </article>
+  </main>
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#what-the-browser-did">What the browser did</a></li>
+        <li><a href="#why-curl-could-not-see-it">Why curl could not see it</a></li>
+        <li><a href="#why-crossorigin-anonymous-does-not-help">Why <code>crossorigin="anonymous"</code> does not help</a></li>
+        <li><a href="#what-worked">What worked</a></li>
+      </ol>
+    </nav>
+    </div>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

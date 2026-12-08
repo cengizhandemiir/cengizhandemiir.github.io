@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python’s casefold and the Turkish İ — Cengizhan Demir</title>
+<meta name="description" content="Python’s casefold() turns the Turkish capital İ into two code points, so a “does not contain” filter on a term written with İ removed 0 rows instead of 106.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/notes/turkish-dotted-i/">
+<link rel="alternate" type="text/markdown" href="/notes/turkish-dotted-i/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python’s casefold and the Turkish İ">
+<meta property="og:description" content="casefold() turns İ into an i plus a combining dot, so a filter term written with İ matched nothing.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/notes/turkish-dotted-i/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/">Work</a></li>
+        <li style="--n:1"><a href="/notes/" aria-current="true">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+    <div class="post has-toc">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>Python’s casefold and the Turkish İ</h1>
+        <p class="meta">Note · <time datetime="2026-11-26">26 November 2026</time></p>
+      </header>
+
+      <p>Our AI assistant can filter a report table by column rules before it reads the rows. One rule is <code>not_contains</code>: drop every row whose text contains a term. Both sides were compared after <code>str.casefold()</code>, so case should not have mattered.</p>
+      <p>In a read-only test of these filters on live accounts, a brand term written with a capital İ removed 0 rows. The same term typed in plain lowercase removed 106.</p>
+
+      <h2 id="what-casefold-does-with-i">What casefold does with İ</h2>
+      <p>This is Python 3.14 on my machine:</p>
+<pre><code>&gt;&gt;&gt; "İ".casefold()
+'i̇'
+&gt;&gt;&gt; len("İ"), len("İ".casefold())
+(1, 2)
+&gt;&gt;&gt; [unicodedata.name(c) for c in "İ"]
+['LATIN CAPITAL LETTER I WITH DOT ABOVE']
+&gt;&gt;&gt; [unicodedata.name(c) for c in "İ".casefold()]
+['LATIN SMALL LETTER I', 'COMBINING DOT ABOVE']
+&gt;&gt;&gt; "İ".lower() == "İ".casefold()
+True</code></pre>
+      <p>The capital dotted İ (U+0130) does not fold to the plain <code>i</code> a Turkish reader expects. It folds to two code points: <code>i</code> followed by U+0307, a combining dot. <code>lower()</code> gives the same result.</p>
+      <p>In the table, the brand appeared in lowercase with a plain <code>i</code>, never as <code>i</code> plus U+0307. The folded term matched no row, and a “does not contain” rule that matches nothing removes nothing. It fails the other way round too:</p>
+<pre><code>&gt;&gt;&gt; "istanbul" in "İstanbul otel".casefold()
+False</code></pre>
+      <p>The dotless ı has the mirror problem. The capital I folds to the dotted <code>i</code>, and ı stays ı:</p>
+<pre><code>&gt;&gt;&gt; "I".casefold(), "ı".casefold()
+('i', 'ı')
+&gt;&gt;&gt; "kapı" == "KAPI".casefold()
+False</code></pre>
+      <p>Setting the process locale to <code>tr_TR.UTF-8</code> changed none of these results. Python’s case mapping does not read the locale.</p>
+
+      <h2 id="the-fix">The fix</h2>
+      <p>Fold both sides the same way before comparing: casefold, drop the combining dot, and map ı to i.</p>
+<pre><code>def _fold(text: Any) -&gt; str:
+    return str(text).casefold().replace("\u0307", "").replace("\u0131", "i")</code></pre>
+<pre><code>&gt;&gt;&gt; _fold("İstanbul") in _fold("istanbul otel")
+True
+&gt;&gt;&gt; _fold("KAPI") == _fold("kapı")
+True</code></pre>
+      <p>The trade-off is that ı and i become one letter inside this filter, so <code>_fold("ılık") == _fold("ilik")</code> is also <code>True</code>. Two Turkish words that differ only in that letter can no longer be told apart by a <code>not_contains</code> rule.</p>
+
+      <p class="backlink"><a href="/notes/">All notes</a></p>
+    </article>
+  </main>
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#what-casefold-does-with-i">What casefold does with İ</a></li>
+        <li><a href="#the-fix">The fix</a></li>
+      </ol>
+    </nav>
+    </div>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18-digit ids do not survive JavaScript — Cengizhan Demir</title>
+<meta name="description" content="pandas turned 18-digit Meta ad ids into int64, the browser’s JSON.parse rounded …598 to …600, and the preview API answered ad_not_found. Ids above 2^53 − 1 now stay text.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/notes/large-ids-in-javascript/">
+<link rel="alternate" type="text/markdown" href="/notes/large-ids-in-javascript/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="18-digit ids do not survive JavaScript">
+<meta property="og:description" content="An ad id that became a number in Python came out of JSON.parse as …600 instead of …598, and pointed at an ad that does not exist.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/notes/large-ids-in-javascript/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/">Work</a></li>
+        <li style="--n:1"><a href="/notes/" aria-current="true">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+    <div class="post has-toc">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>18-digit ids do not survive JavaScript</h1>
+        <p class="meta">Note · <time datetime="2026-10-27">27 October 2026</time></p>
+      </header>
+
+      <p>Meta ad ids are 18 digits long now, for example <code>120202435595790598</code>, a made-up one. The Graph API sends them as strings. Our insight worker ran <code>pd.to_numeric</code> over the text columns of its tables, so the ids became int64 and were stored in reports as JSON numbers.</p>
+      <p>Python kept them exact. The browser did not. A report card that should play an ad’s video asked our API for Meta’s preview of that ad and got <code>ad_not_found</code>, because the id it sent ended in <code>…600</code>, not <code>…598</code>.</p>
+
+      <h2 id="the-arithmetic">The arithmetic</h2>
+      <p>A JavaScript number is a 64-bit float. Every integer up to 2<sup>53</sup> − 1 is exact; above that the gaps between representable numbers grow, and near 1.2 × 10<sup>17</sup> they are 16 apart. Node 20 on my machine:</p>
+<pre><code>&gt; Number.MAX_SAFE_INTEGER
+9007199254740991
+&gt; 2 ** 53 === 2 ** 53 + 1
+true
+&gt; JSON.parse('{"id": 120202435595790598}')
+{ id: 120202435595790600 }
+&gt; BigInt(JSON.parse('120202435595790598'))
+120202435595790592n
+&gt; 120202435595790598 === 120202435595790600
+true
+&gt; Number.isSafeInteger(120202435595790598)
+false</code></pre>
+      <p>The id is about 13 times <code>Number.MAX_SAFE_INTEGER</code>. <code>JSON.parse</code> stores the nearest float, …592, and prints the shortest decimal that maps back to it, …600. There is no error and no warning, only a valid-looking id for an ad that does not exist.</p>
+
+      <h2 id="where-the-ids-became-numbers">Where the ids became numbers</h2>
+      <p>It happened twice. In August, the worker’s table stage got a guard with two halves. A text column is not converted if any value would exceed the limit, and an integer column that arrives already numeric from an earlier step is turned back into exact strings. Without the second half, a live run still returned all 71 ids as bare integers; with it, 71 of 71 were strings.</p>
+      <p>In October, the rounding came back on cards fed by a merge of several queries with no table stage after it, because the merge ran its own <code>pd.to_numeric</code>. In the report I checked, two of those tables held 45 and 17 ids as integers. I copied the guard into the merge, +5/−1 lines. After the deploy, 45 of 45 and 17 of 17 were strings, and the video cards played.</p>
+
+      <h2 id="the-rule">The rule</h2>
+<pre><code>converted = pd.to_numeric(data[col])
+if converted.abs().max() &gt; JS_MAX_SAFE_INTEGER:
+    continue
+data[col] = converted</code></pre>
+<pre><code>for col in data.select_dtypes(include='integer').columns:
+    if data[col].abs().max() &gt; configs.JS_MAX_SAFE_INTEGER:
+        data[col] = data[col].astype(str)</code></pre>
+      <p>Above 2<sup>53</sup> − 1, a column stays text. Metrics and shorter ids convert as before. The side effect is that any number above the limit now reaches the report as a string, and those values were already wrong in the browser.</p>
+      <p>An id is a label made of digits, not a number. A 64-bit id that JavaScript will read should travel as a string, and a numeric conversion over whole tables needs the limit check everywhere it runs.</p>
+
+      <p class="backlink"><a href="/notes/">All notes</a></p>
+    </article>
+  </main>
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#the-arithmetic">The arithmetic</a></li>
+        <li><a href="#where-the-ids-became-numbers">Where the ids became numbers</a></li>
+        <li><a href="#the-rule">The rule</a></li>
+      </ol>
+    </nav>
+    </div>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

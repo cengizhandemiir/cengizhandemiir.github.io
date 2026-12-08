@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent answers that match the account — Cengizhan Demir</title>
+<meta name="description" content="15% of the AI assistant’s Google Ads queries failed on invalid GAQL. A deterministic retry, replays against independent ground truth and exact row counts took failures to about 8% and made a top-10 answer equal a sum of 64,510 rows.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/work/google-ads-ground-truth/">
+<link rel="alternate" type="text/markdown" href="/work/google-ads-ground-truth/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Agent answers that match the account">
+<meta property="og:description" content="Invalid Google Ads queries from 15% to about 8%, and answers checked against counts I made myself: a top-10 answer now equals a sum of 64,510 rows.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/work/google-ads-ground-truth/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/" aria-current="true">Work</a></li>
+        <li style="--n:1"><a href="/notes/">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+    <div class="post has-toc">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>Agent answers that match the account</h1>
+        <p class="dek">The AI assistant writes its own Google Ads queries. 15% of them failed, and some of the ones that worked answered a different question. I checked both against counts I made myself.</p>
+        <dl class="facts">
+          <div><dt>Shipped</dt><dd>November 2026</dd></div>
+          <div><dt>Stack</dt><dd>Python, Google Ads API, GAQL, httpx</dd></div>
+          <div><dt>My part</dt><dd>Log analysis, ground truth, code, replays</dd></div>
+        </dl>
+      </header>
+
+      <h2 id="context">Context</h2>
+      <p>Heybooster’s assistant can answer questions about one Google Ads account by querying it live. The model writes a GAQL query, our server sends it to the Google Ads API, and the rows go back to the model. A wrong query either fails or returns rows that answer a different question.</p>
+
+      <h2 id="how-i-found-it">How I found it</h2>
+      <p>In November 2026 I swept 14 days of the assistant’s logs. 30 of 199 Google Ads tool calls (15%) had failed with “Request contains an invalid argument”: queries the model wrote and Google rejected. The most common reason was a field used in WHERE but missing from SELECT.</p>
+      <p>Google’s full error message reached the model, and it repeated the mistake anyway, on one day eight times in a row. A prompt rule I had added a week earlier, “select <code>campaign.status</code> whenever you filter on it”, had not stopped it: 15% of calls after it still failed.</p>
+
+      <h2 id="what-i-built">What I built</h2>
+      <p>A retry below the model. When Google answers that fields “must be present in SELECT clause”, the server takes the quoted names from the error, adds them after SELECT and sends the query once more. Nothing else changes.</p>
+      <p>I re-ran the 30 failed queries through the new code: 14 succeeded, which takes failures from about 15% to about 8%. With a request counter on the 169 previously successful queries, every one still made exactly one request. It went live on 17 November.</p>
+
+      <h2 id="what-the-retry-broke">What the retry broke</h2>
+      <p>To check it live, I asked the agent for a product query on <code>shopping_performance_view</code> that filters <code>campaign.status != 'REMOVED'</code> without selecting it. The server added the field, retried once and returned ten rows. The mechanism worked.</p>
+      <p>Then I checked the answer itself against Google, read-only. I pulled all 65,841 product × campaign rows for that week and summed them per product. The agent’s top 10 shared only 3 products with the true top 10.</p>
+      <aside class="sn">It was not new. Before the retry, the model had added <code>campaign.status</code> itself in 9 of 15 such failures, following my own prompt rule, and 11 of 18 successful product queries in 21 days already had it in SELECT.</aside>
+      <p>On that view, any campaign field in SELECT splits each product into one row per campaign, and 7,458 of 8,221 products ran in more than one campaign. The agent was ranking per-campaign slices. Adding <code>campaign.status</code> made the query valid and the answer wrong.</p>
+      <p>All 38 status filters on that view in the previous 30 days were <code>campaign.status != 'REMOVED'</code>, and in the week I summed, removed campaigns had no spend. The retry now drops that one condition instead of selecting the field, and still adds any other field Google names. I replaced my prompt rule with its opposite: in <code>shopping_performance_view</code>, select and filter no campaign field unless the question is per campaign. Re-run, 14 of the 31 queries that had failed before the deploy succeeded, 9 of them by dropping the filter, and the test query returned the true top 10.</p>
+
+      <h2 id="proving-it-before-the-merge">Proving it before the merge</h2>
+      <p>This time I tested before merging. I took 60 real Google Ads turns from the previous 30 days, rebuilt each conversation’s history, and ran them on main and on the branch. On product questions not asked per campaign, main split rows in 6 of 7; the branch split none in 14 runs. Questions asked per campaign kept their campaign filter in all 6 runs. On the other questions failures stayed flat, 2 of 23 on main and 3 of 30 on the branch, the extra one unrelated.</p>
+      <p>After the deploy I asked a natural question in the app: the top 10 products by spend in the last 7 days. The query had no campaign field, and the answer matched my own sum of 64,510 rows exactly.</p>
+
+      <h2 id="negative-keywords-and-counting">Negative keywords and counting</h2>
+      <p>Six days later a real conversation showed a different failure. Asked which campaign names did not match their keywords, the agent queried <code>keyword_view</code> without looking at <code>ad_group_criterion.negative</code> and listed negative keywords as targeted ones; in one ad group, 115 of 119 rows were negatives. The user corrected it, and it insisted four times. The same answer claimed to cover every campaign after a <code>LIMIT 500</code> query returned exactly 500 rows, because our truncation flag checked <code>&gt;</code> instead of <code>&gt;=</code>.</p>
+      <p>The fix was three prompt rules (on negatives, on “active” meaning enabled at every level, and on re-querying when the user contradicts an answer), <code>ad_group.status</code> added to SELECT automatically on ad and keyword queries, because the prompt alone missed it on 2 of 9 ad queries, and <code>&gt;=</code> for the flag. A replay harness of 8 scenarios, with ground truth from paginated GAQL, went from 0/8 on main to 15/16.</p>
+      <p>Its live test found the next problem. The model counted rows itself and miscounted: 118 negatives became “109”. Under pushback it said “you’re right, I mixed them up” even when its query had excluded negatives. I turned on <code>returnTotalResultsCount</code>, so every result carries a <code>rowCount</code> from Google that ignores LIMIT: a <code>LIMIT 5</code> query over 118 negatives reports 118, for 0–150&#8239;ms more.</p>
+      <aside class="sn">My first wording, “your earlier queries”, failed: the conversation history is text only, so the model never sees its earlier tool calls.</aside>
+      <p>The prompt now takes counts only from the <code>rowCount</code> of a query filtered to exactly the counted set, and admits a mistake only when new rows contradict a name or number in the earlier answer.</p>
+      <p>That live test found one more: shared negative lists were counted through campaign links whose own status was REMOVED, 15 lists instead of 12. I measured a one-sentence prompt fix before choosing it over a code filter: filter on <code>campaign_shared_set.status</code>, not the list’s status. The right list count went from 1/6 runs to 6/6.</p>
+
+      <figure class="fig wide">
+        <figcaption class="fig-head">
+          <span class="fig-n">Figure 1</span>
+          <span class="fig-title">Replays against ground truth</span>
+          <span class="fig-sub">One dot per run. Filled: matches the independent count. Before is main, after is the branch.</span>
+        </figcaption>
+        <div class="units">
+          <div class="u-row">
+            <div class="u-name">Product questions with no per-campaign split</div>
+            <div class="u-line"><span>Before</span><span class="dots"><i class="y"></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="c">1/7</span></div>
+            <div class="u-line after"><span>After</span><span class="dots"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i></span><span class="c">14/14</span></div>
+          </div>
+          <div class="u-row">
+            <div class="u-name">Negative-keyword scenarios answered right</div>
+            <div class="u-line"><span>Before</span><span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="c">0/8</span></div>
+            <div class="u-line after"><span>After</span><span class="dots"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i></i></span><span class="c">15/16</span></div>
+          </div>
+          <div class="u-row">
+            <div class="u-name">Exact totals on counting questions</div>
+            <div class="u-line"><span>Before</span><span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="c">0/6</span></div>
+            <div class="u-line after"><span>After</span><span class="dots"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i></i><i></i></span><span class="c">10/12</span></div>
+          </div>
+          <div class="u-row">
+            <div class="u-name">Re-query when the user pushes back</div>
+            <div class="u-line"><span>Before</span><span class="dots"><i></i><i></i></span><span class="c">0/2</span></div>
+            <div class="u-line after"><span>After</span><span class="dots"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i></span><span class="c">9/9</span></div>
+          </div>
+          <div class="u-row">
+            <div class="u-name">Shared negative lists counted right</div>
+            <div class="u-line"><span>Before</span><span class="dots"><i class="y"></i><i></i><i></i><i></i><i></i><i></i></span><span class="c">1/6</span></div>
+            <div class="u-line after"><span>After</span><span class="dots"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i></span><span class="c">6/6</span></div>
+          </div>
+        </div>
+        <p class="fig-foot">Real questions replayed with their original history on production data, November 2026. Ground truth is paginated GAQL or my own sums. Exact totals cover three counting questions: 0/2 each on main, and 3/3, 3/3 and 4/6 on the branch.</p>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Measure</th><th class="n">Before</th><th class="n">After</th></tr></thead>
+          <tbody>
+            <tr><td>Google Ads calls failing on invalid GAQL<span class="d">14 days of real queries, re-run offline</span></td><td class="n b">30/199 (15%)</td><td class="n a">16/199 (about 8%)</td></tr>
+            <tr><td>Products shared with the true top 10<span class="d">one test question, after the first retry</span></td><td class="n b">3/10</td><td class="n a">10/10</td></tr>
+            <tr><td>Replies wrongly admitting a mix-up under pushback</td><td class="n b">3/4</td><td class="n a">3/18</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="what-i-would-do-differently">What I would do differently</h2>
+      <p>Check the numbers, not only the query, before the merge. The first version of the retry passed every check I ran, because those checks counted queries that succeeded. Only a sum I made myself showed that a valid query was answering a different question, and the prompt rule that caused it was mine.</p>
+
+      <p class="backlink"><a href="/work/">All write-ups</a></p>
+    </article>
+  </main>
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#context">Context</a></li>
+        <li><a href="#how-i-found-it">How I found it</a></li>
+        <li><a href="#what-i-built">What I built</a></li>
+        <li><a href="#what-the-retry-broke">What the retry broke</a></li>
+        <li><a href="#proving-it-before-the-merge">Proving it before the merge</a></li>
+        <li><a href="#negative-keywords-and-counting">Negative keywords and counting</a></li>
+        <li><a href="#what-i-would-do-differently">What I would do differently</a></li>
+      </ol>
+    </nav>
+    </div>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

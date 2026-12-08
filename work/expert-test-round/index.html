@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing a live-data chat, one fix per finding — Cengizhan Demir</title>
+<meta name="description" content="A test round on an AI assistant that answers from live Meta, Google Ads, GA4 and mobile-attribution APIs found money 100× too high, eight-day weeks and empty answers. Each finding got its own fix, measured on the same questions: failed rubric checks went from 25 to 10.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/work/expert-test-round/">
+<link rel="alternate" type="text/markdown" href="/work/expert-test-round/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Testing a live-data chat, one fix per finding">
+<meta property="og:description" content="Money 100× too high, a “last 7 days” of eight days, a 7.5&#8239;MB tool result. One fix per finding, measured on the same questions: cases passing every check 3/15 → 6/15.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/work/expert-test-round/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/" aria-current="true">Work</a></li>
+        <li style="--n:1"><a href="/notes/">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+    <div class="post has-toc">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>Testing a live-data chat, one fix per finding</h1>
+        <p class="dek">I tested an AI assistant that answers from live ad and analytics APIs the way customers ask it. Money came back 100× too high, and a “last 7 days” had eight. Each finding got its own fix, measured on the same questions.</p>
+        <dl class="facts">
+          <div><dt>Shipped</dt><dd>November 2026</dd></div>
+          <div><dt>Stack</dt><dd>Python, FastAPI, Meta, Google Ads and GA4 APIs, LLM grading</dd></div>
+          <div><dt>My part</dt><dd>Scenarios, grading, the fixes, live checks</dd></div>
+        </dl>
+      </header>
+
+      <h2 id="context">Context</h2>
+      <p>Heybooster’s AI assistant can answer questions about one connected account by calling that platform’s API live: Meta, Google Ads, GA4 or a mobile-attribution API. The model picks a tool, our server calls the API, and the rows go back to the model. A teammate built this service and its Meta integration from May 2026. I joined it in October and added the other three sources.</p>
+      <p>A wrong answer here looks exactly like a right one. In early November I tested the chat to find those answers before customers did.</p>
+
+      <h2 id="how-i-tested">How I tested it</h2>
+      <p>Everything ran read-only, with database writes blocked.</p>
+      <ul>
+        <li><strong>Scenario runs on the newest source</strong>, on 5 November: 144 turns in two runs. Each turn was checked automatically for a leaked token, raw field names and the wrong language. I read the flagged answers by hand and compared their numbers with the tool results.</li>
+        <li><strong>A bug hunt</strong> on 6 November, on the code running in production: one agent per data source, about 110 turns and 250 tool calls.</li>
+        <li><strong>A persona eval</strong> the same day: seven marketer personas drawn from real customer questions, and 55 scenarios written for them. A stronger model graded each answer against the tool results on five criteria: numbers; metric, scope and dates; required warnings; honest limits; does the job.</li>
+      </ul>
+      <p>15 of 55 scenarios passed every criterion, and warnings were the weakest at 28/55. I gave each kind of bug its own ticket and pull request, with a before and after on the same questions. All six were merged on one tree, where 195 tests passed, and went live on 10 November.</p>
+
+      <h2 id="units-and-inputs">Wrong units, quiet inputs</h2>
+      <p>Meta returns budgets and account money fields in minor units, and we passed them on raw: a daily budget was answered 100× too high. Three Google Ads fields are in micros but lack the <code>Micros</code> suffix our conversion looked for, so they were shown 1,000,000× too high. I checked the fix against figures that never pass through it: converted amount spent over lifetime spend from the insights endpoint came to 0.999–1.002, where the raw values give about 0.01.</p>
+      <p>Inputs failed quietly too. Two tools sent a <code>time_increment</code> value Meta rejects, so they always failed; <code>"spend,cpc"</code> was split into characters; and an invalid sort was dropped, so a “top 10” came back in default order.</p>
+      <p>The payload was mostly noise: each Meta insight row carried 88–90 action types, 77–91% of its size. The tool now keeps 13 core types and lists the rest by name, so the model can ask for them.</p>
+
+      <h2 id="eight-day-weeks">Eight-day weeks</h2>
+      <p>Meta’s “last N days” ran from N days ago through today: “last 7 days” was 8 days, the unfinished current day included. The other sources and Meta’s own Ads Manager use the N full days that end yesterday. In the persona eval this failed the date checks of 14 Meta scenarios, and one answer divided an 8-day total by 7.</p>
+      <p>“Today” also came from a server clock in UTC, which is still yesterday in Turkey until 03:00. Presets now end yesterday, and each chat takes its time zone from the ad account, then the browser, then a default. The cached lookup adds 0.4–1.8&#8239;s to the first chat.</p>
+
+      <h2 id="mobile-attribution">The mobile-attribution source</h2>
+      <p>The runs on the mobile-attribution source found three wrong figures. I confirmed each against the raw API before changing anything.</p>
+      <ul>
+        <li><strong>ROAS by platform.</strong> The platform filter the tool suggested narrowed installs and revenue to iOS but left cost at the all-platform total, so iOS ROAS read 74× instead of 159×. A report grouped by OS confirmed the right cost.</li>
+        <li><strong>LTV.</strong> The model divided all revenue in a range by installs, including revenue from users who installed earlier, so LTV was about 87% too high. It now uses cohort revenue on a range old enough to have matured.</li>
+        <li><strong>“Last 14 days”</strong> was often queried as 13. A prompt rule left it wrong in 5 of 16 turns. Stating the computed ranges in the system prompt brought it to 0 of 20.</li>
+      </ul>
+
+      <h2 id="answers-that-never-arrived">Answers that never arrived</h2>
+      <p>Some questions got no answer, and the user was told something untrue about why.</p>
+      <ul>
+        <li><strong>Thinking that used up the answer.</strong> With thinking at high effort, one call spent all 16,000 output tokens on thinking, and the code returned the empty result as the answer, with no alert. A cut-off call is now repeated once at low effort. On the same question the retry used 999 tokens and gave a full answer.</li>
+        <li><strong>Results too big to read.</strong> An “ad sets by age” question pulled a 7.5&#8239;MB tool result. The prompt was rejected at 3,448,101 tokens, and the user read “temporarily unavailable”, which no retry fixes. Results over 150,000 characters now have their largest list cut to fit, marked as truncated with a note. The same question went out as 140&#8239;KB and was answered in 112&#8239;s.</li>
+        <li><strong>Sorted reports.</strong> On a large account, sorted ad-set reports failed at about 12&#8239;s with a Meta error marked as not transient; unsorted, the same query took 28&#8239;s. The model called it a temporary outage and repeated the call. Without a limit every row is fetched anyway, so the server now sorts locally.</li>
+        <li><strong>Queries Meta will not run synchronously.</strong> Some failed even unsorted. When a synchronous call fails with Meta’s code 1 or 2, the query now runs as an async report job, polled every 3&#8239;s for up to 3 minutes. An ad-level query that had failed returned 1,053 rows in 79&#8239;s.</li>
+      </ul>
+      <p>The trade-off is time: a heavy query now takes 1–2 minutes instead of failing, inside the 420&#8239;s web timeout.</p>
+
+      <h2 id="prompt-rules-graded">Prompt rules, graded</h2>
+      <p>What was left was the model. It re-ranked and summed rows itself, skipped warnings, and offered e-mails and menus that do not exist. I added rules for every chat, such as “rankings and totals come from tool results” and “promise no e-mails or alerts”, and rules per source.</p>
+      <p>To isolate the prompt, the before tree already had the four code fixes. On 15 persona cases, cases passing every check went from 3 to 6, and failed checks from 25 to 10. On production code the same cases had 32.</p>
+      <p>Not all of it held. The model still sometimes reorders a ranking the tool returned sorted. Challenged on a correct claim, it apologised in 2 of 4 runs; a rule against that did nothing, so I dropped it. The grader erred too: it read its own “[… cut …]” marker as a truncated list, and re-running those tool calls showed nothing truncated.</p>
+
+      <h2 id="reply-language">The reply language</h2>
+      <p>After a “reply in the user’s language” directive, nearly half of the English questions in production got Turkish answers. A directive that named no language did worse. 8 of 10 English test turns came back wrong: 4 in Turkish, 3 in Spanish, 1 in Russian.</p>
+      <p>Now the server counts Turkish and English words and names the language for the model. Turkish wins at half the English count or more, because Turkish messages are full of English marketing terms, and capitalised words after the first are skipped as likely campaign names. On 47 messages written to break the first version, wrong decisions went from 17 to 2. The pull request says plainly that I did not find the root cause: a model change overlaps the day the directive went in.</p>
+
+      <figure class="fig wide">
+        <figcaption class="fig-head">
+          <span class="fig-n">Figure 1</span>
+          <span class="fig-title">The same questions, before and after</span>
+          <span class="fig-sub">One dot per case, turn or message. Filled: right.</span>
+        </figcaption>
+        <div class="units">
+          <div class="u-row">
+            <div class="u-name">Persona cases passing every check</div>
+            <div class="u-line"><span>Before</span><span class="dots"><i class="y"></i><i class="y"></i><i class="y"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="c">3/15</span></div>
+            <div class="u-line after"><span>After</span><span class="dots"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="c">6/15</span></div>
+          </div>
+          <div class="u-row">
+            <div class="u-name">“Last 14 days” queried right, mobile-attribution source</div>
+            <div class="u-line"><span>Rule</span><span class="dots"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i></i><i></i><i></i><i></i><i></i></span><span class="c">11/16</span></div>
+            <div class="u-line after"><span>Ranges</span><span class="dots"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i></span><span class="c">20/20</span></div>
+          </div>
+          <div class="u-row">
+            <div class="u-name">Hard messages, reply language decided right</div>
+            <div class="u-line"><span>First</span><span class="dots small"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="c">30/47</span></div>
+            <div class="u-line after"><span>Final</span><span class="dots small"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i></i><i></i></span><span class="c">45/47</span></div>
+          </div>
+        </div>
+        <p class="fig-foot">Read-only runs on production data, November 2026. Persona cases: the before tree already had the four code fixes, so the gap is the prompt rules alone. “Last 14 days”: a prompt rule, then the computed ranges stated in the system prompt; 2 of the 11 right turns got there only after the model corrected its own query. Language: the first and the final version of the detector, with no model involved.</p>
+      </figure>
+
+      <h2 id="what-i-got-wrong">What I got wrong</h2>
+      <p>One rule from this round was wrong. To stop a Google Ads error alert, I told the model to select <code>campaign.status</code> whenever it filters on it. A week later it turned out to split product rankings by campaign. The next round, <a href="/work/google-ads-ground-truth/">Agent answers that match the account</a>, found that with counts I made myself.</p>
+      <p>That is also this grader’s limit. It compared each answer with the tool results it was given, so it caught a wrong sum, but not a valid query that answered a different question. The eval harness also stayed outside the repo; the next round used a replay harness against independent ground truth instead.</p>
+
+      <p class="backlink"><a href="/work/">All write-ups</a></p>
+    </article>
+  </main>
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#context">Context</a></li>
+        <li><a href="#how-i-tested">How I tested it</a></li>
+        <li><a href="#units-and-inputs">Wrong units, quiet inputs</a></li>
+        <li><a href="#eight-day-weeks">Eight-day weeks</a></li>
+        <li><a href="#mobile-attribution">The mobile-attribution source</a></li>
+        <li><a href="#answers-that-never-arrived">Answers that never arrived</a></li>
+        <li><a href="#prompt-rules-graded">Prompt rules, graded</a></li>
+        <li><a href="#reply-language">The reply language</a></li>
+        <li><a href="#what-i-got-wrong">What I got wrong</a></li>
+      </ol>
+    </nav>
+    </div>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

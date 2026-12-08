@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report search in 300 ms — Cengizhan Demir</title>
+<meta name="description" content="The AI assistant’s report search took 10.1–11.1 s and fell back to a title-only search. A prefix query took it to 298 ms in production, and an in-cluster table summary cut the table listing from up to 14 s to 0.05–0.29 s.">
+<link rel="canonical" href="https://cengizhandemiir.github.io/work/report-search/">
+<link rel="alternate" type="text/markdown" href="/work/report-search/index.md">
+<link rel="alternate" type="application/rss+xml" title="Cengizhan Demir: notes" href="/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Report search in 300 ms">
+<meta property="og:description" content="A prefix query, an in-cluster table summary and an encoding fix took the assistant’s report search from 10.1–11.1 s to 298 ms, with table rows found.">
+<meta property="og:url" content="https://cengizhandemiir.github.io/work/report-search/">
+<meta property="og:image" content="https://cengizhandemiir.github.io/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const d=document.documentElement;d.classList.add("js");try{const t=localStorage.getItem("theme");if(t)d.dataset.theme=t}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Cengizhan Demir</a>
+    <nav class="nav" id="site-nav" aria-label="Site">
+      <ul>
+        <li style="--n:0"><a href="/work/" aria-current="true">Work</a></li>
+        <li style="--n:1"><a href="/notes/">Notes</a></li>
+        <li style="--n:2"><a href="/about/">About</a></li>
+        <li style="--n:3"><a href="/cv/">CV</a></li>
+        <li style="--n:4"><a href="/now/">Now</a></li>
+        <li class="lang-m" style="--n:5"><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="pill lang" href="/tr/" lang="tr" hreflang="tr" title="Türkçe">TR</a>
+      <button class="pill theme-btn" type="button" data-labels="Auto|Light|Dark" aria-label="Theme: Auto"><span class="dot" aria-hidden="true"></span><span class="theme-l">Auto</span></button>
+      <button class="pill menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    </div>
+  </div>
+</header>
+<div class="wrap page">
+    <div class="post has-toc">
+  <main id="main">
+    <article class="article">
+      <header>
+        <h1>Report search in 300&#8239;ms</h1>
+        <p class="dek">The AI assistant’s search tool waited ten seconds on every call, then quietly searched report titles instead. Searching inside report tables had never worked in production.</p>
+        <dl class="facts">
+          <div><dt>Shipped</dt><dd>November 2026</dd></div>
+          <div><dt>Stack</dt><dd>Python, Elasticsearch, Painless, MongoDB</dd></div>
+          <div><dt>My part</dt><dd>Diagnosis, code, live checks</dd></div>
+        </dl>
+      </header>
+
+      <h2 id="context">Context</h2>
+      <p>Heybooster’s second-generation AI assistant answers questions from a customer’s own reports. Its first step is usually a search for the reports and tables that mention a word. The reports live in Elasticsearch, and each document carries its tables as one JSON string of 1–7.7&#8239;MB per insight.</p>
+      <p>The day after the new assistant went live, I read the saved tool calls. Every report-search call since launch had taken 10.1–11.1&#8239;s.</p>
+
+      <h2 id="how-i-found-it">How I found it</h2>
+      <p>Ten seconds is the Python Elasticsearch client’s default timeout. The search timed out, the code logged it, and a fallback searched report titles in MongoDB. The answer still arrived, slower and thinner, so nothing looked broken.</p>
+      <p>I ran the same request read-only against the production cluster and took it apart:</p>
+      <ul>
+        <li>The full search body: 17.5&#8239;s of server time (<code>took</code>), with or without highlighting.</li>
+        <li>A <code>multi_match</code> on all four search fields: 89&#8239;ms.</li>
+        <li>The leading-wildcard <code>query_string</code> (<code>*word*</code>) on the three small fields only: 5&#8239;ms.</li>
+        <li>A plain count from the same laptop: 0.2&#8239;s, so not the network.</li>
+      </ul>
+      <p>The cost was one clause: a leading wildcard over the field that holds the tables, which makes Elasticsearch scan every term of a field built from megabyte-sized strings. The query needed 17.5&#8239;s and the client gave up at 10, so table-row search had never worked in production.</p>
+
+      <h2 id="what-i-built">What I built</h2>
+      <h3>A prefix instead of a wildcard</h3>
+      <p><code>*word*</code> became <code>word*</code>. Turkish adds suffixes to the end of a word, so a prefix still finds the inflected forms. On 6 real searches the server time went from 17–33&#8239;s to 0.15–1.1&#8239;s, with the same reports at the top. The change was nine lines in and nine out, plus one test that fails without it.</p>
+
+      <h3>A table summary computed in the cluster</h3>
+      <aside class="sn">In production this tool took 0.05–5.3&#8239;s, median 0.27&#8239;s; big packages paid 1–5&#8239;s per call. The 10&#8239;s timeout showed up only in my replays from a laptop.</aside>
+      <p>A second tool lists a report’s tables by name, type and row count. To get those three values it pulled the whole tables field: 24.8&#8239;MB for one report package of 18 insights. The cluster answered in 0.02–0.06&#8239;s, the first byte arrived within 0.26&#8239;s, and everything after that was transfer. Our Elasticsearch endpoint <a href="/notes/elasticsearch-gzip/">ignored <code>Accept-Encoding: gzip</code></a>, and the tables compress only 2.9–3.5× anyway.</p>
+      <p>I replaced the field with a Painless <code>script_fields</code> script that returns <code>[name, type, rows]</code> per table, computed inside the cluster. It splits the JSON string on table boundaries and counts rows by their delimiters, so key order does not matter. In a read-only probe it returned in 0.05–0.29&#8239;s, where the full documents took up to 14&#8239;s. Run through the real code on live data, it matched the Python row counts on 220 insights and 389 tables with 0 mismatches.</p>
+
+      <h3>Turkish letters</h3>
+      <p>About 51% of documents stored their tables with Turkish letters as JSON escapes. <code>Kişisel</code> was written as <code>Ki&#92;u015fisel</code>, which the analyzer splits into <code>ki</code> and <code>u015fisel</code>, so no table word with ş, ı, ğ, ü, ö or ç could match. The cause was Python’s <code>json.dumps</code> default, <code>ensure_ascii=True</code>, in three writers; nobody had chosen it. I set <code>ensure_ascii=False</code> in all three (<a href="/notes/ensure-ascii/" hreflang="tr">a short note on it, in Turkish</a>). Nothing depended on the escaped form: every reader parses the JSON, and the MongoDB copy already held raw Unicode. Before shipping, I replayed a real document through the edited writer and checked that its rows were equal after parsing.</p>
+
+      <h2 id="proving-it">Proving it</h2>
+      <p>A replay of one real chat on the old and the new code took 60.8&#8239;s with three 11-second fallbacks, against 30.4&#8239;s with 20 table hits, and gave the same figures.</p>
+
+      <figure class="fig wide">
+        <figcaption class="fig-head">
+          <span class="fig-n">Figure 1</span>
+          <span class="fig-title">Search and listing time, before and after</span>
+          <span class="fig-sub">Seconds, log scale. <span class="key before"></span>before <span class="key after"></span>after. A bar is a range across cases.</span>
+        </figcaption>
+        <div class="dp">
+          <div class="dp-row">
+            <div class="dp-name">Search query, server time<small>17–33&#8239;s → <span class="a">0.15–1.1&#8239;s</span> · 6 real searches</small></div>
+            <div class="dp-track"><i class="gl" style="--p:26.47"></i><i class="gl" style="--p:52.94"></i><i class="gl" style="--p:79.40"></i><span class="span" style="--a:54.03;--b:85.50"></span><span class="mk before" style="--l:85.50;--r:93.13"></span><span class="mk after" style="--l:31.13;--r:54.03"></span></div>
+          </div>
+          <div class="dp-row">
+            <div class="dp-name">Search tool in production<small>10.1–11.1&#8239;s → <span class="a">298&#8239;ms</span> · test chat after deploy</small></div>
+            <div class="dp-track"><i class="gl" style="--p:26.47"></i><i class="gl" style="--p:52.94"></i><i class="gl" style="--p:79.40"></i><span class="span" style="--a:39.02;--b:79.52"></span><span class="mk before" style="--l:79.52;--r:80.60"></span><span class="mk after" style="--l:39.02;--r:39.02"></span></div>
+          </div>
+          <div class="dp-row">
+            <div class="dp-name">Table listing, one call<small>up to 14&#8239;s → <span class="a">0.05–0.29&#8239;s</span> · read-only probe</small></div>
+            <div class="dp-track"><i class="gl" style="--p:26.47"></i><i class="gl" style="--p:52.94"></i><i class="gl" style="--p:79.40"></i><span class="span" style="--a:38.71;--b:83.27"></span><span class="mk before" style="--l:83.27;--r:83.27"></span><span class="mk after" style="--l:18.50;--r:38.71"></span></div>
+          </div>
+        </div>
+        <div class="dp-axis" aria-hidden="true">
+          <span></span>
+          <span class="ticks"><span style="--p:0">10&#8239;ms</span><span style="--p:26.47">100&#8239;ms</span><span style="--p:52.94">1&#8239;s</span><span style="--p:79.40">10&#8239;s</span><span style="--p:100">1&#8239;min</span></span>
+        </div>
+        <p class="fig-foot">Measured read-only against the production cluster, 17 November 2026. The production row is the tool’s wall time in saved conversations; the other two rows are single requests.</p>
+      </figure>
+
+      <p>The search fix went live on 17 November. In a test chat on production right after the deploy, the search took 298&#8239;ms and returned table-row hits. I also made every saved tool call record which store it read, so a silent fallback now shows up in the data. In the first 32 tool calls after that, across 7 conversations, every insight tool read Elasticsearch, and searches took 9–545&#8239;ms.</p>
+      <p>Of 300 documents written after the encoding fix, 0 had escapes and 105 had raw Turkish letters; of 280 written just before it, 76 were escaped. On one account the word <em lang="tr">mağaza</em> (“store”) had matched 0 table documents in 30 days, and matched 25 afterwards. Older documents keep their escapes until the index’s retention of about three weeks ages them out.</p>
+
+      <h2 id="what-i-got-wrong">What I got wrong</h2>
+      <p>My first comparison said the prefix query returned the same reports on all 6 cases. That held only for the top 10 the tool returns. Over full match sets, 7 of 10 real words were identical. The losses were words inside a longer token, such as an underscored campaign name or a URL, and mid-word searches lost 3–46% of their matches.</p>
+      <p>Production found no table rows at all at the time, so a prefix that misses some mid-word hits was still a net gain. I decided on those numbers and kept the prefix.</p>
+
+      <h2 id="where-i-held-back">Where I held back</h2>
+      <p>Real substring search needs an analyzer on the index side, such as n-grams or word-delimiter splitting. That changes the index, not the query, so I offered it as separate work.</p>
+      <p>For the listing, a longer client timeout was a one-line option, but it would only have hidden the cost. Gzip, at 2.9–3.5×, would still have left megabytes.</p>
+
+      <h2 id="the-check-i-run-first-now">The check I run first now</h2>
+      <p>In my replays the listing tool also hit the ten-second timeout and looked like the search problem. One was query cost, the other payload. Before I blame Elasticsearch now, I put four numbers side by side: the engine’s <code>took</code>, the time to first byte, the wall time and the response bytes. If <code>took</code> is small and the bytes are large, the engine is not the problem.</p>
+
+      <p class="backlink"><a href="/work/">All write-ups</a></p>
+    </article>
+  </main>
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#context">Context</a></li>
+        <li><a href="#how-i-found-it">How I found it</a></li>
+        <li><a href="#what-i-built">What I built</a></li>
+        <li><a href="#proving-it">Proving it</a></li>
+        <li><a href="#what-i-got-wrong">What I got wrong</a></li>
+        <li><a href="#where-i-held-back">Where I held back</a></li>
+        <li><a href="#the-check-i-run-first-now">The check I run first now</a></li>
+      </ol>
+    </nav>
+    </div>
+
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <p class="foot-motto">Measure first,<br>then change the code<span class="ac">.</span></p>
+    <ul class="foot-links">
+      <li><a href="https://github.com/cengizhandemiir">GitHub</a></li>
+      <li><a href="/colophon/">Colophon</a></li>
+      <li><a href="https://www.linkedin.com/in/cengizhandemir/">LinkedIn</a></li>
+      <li><a href="/uses/">Uses</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
+      <li><a href="index.md" type="text/markdown">Markdown copy</a></li>
+    </ul>
+    <p class="foot-meta"><span>Cengizhan Demir · Istanbul</span><span>Last updated 2026-12-06</span></p>
+  </div>
+</footer>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>
