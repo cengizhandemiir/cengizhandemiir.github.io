@@ -1,0 +1,47 @@
+# Cengizhan Demir
+
+> Software engineer in Istanbul. I build an LLM agent over live ad accounts, the scheduled pipelines behind it, and a competitor-ad crawler, and I check every answer against an independent count.
+
+Every page below is the Markdown copy of an HTML page on this site.
+
+## Work
+
+- [Write-ups](https://cengizhandemiir.github.io/work/index.md): Things I built and measured at Heybooster: nine write-ups with before and after numbers, shorter pieces, and a month-by-month log of 2026.
+- [The agent proposes, the human applies](https://cengizhandemiir.github.io/work/propose-then-apply/index.md): An AI chat suggests Google Ads negative keywords it cannot apply: applying is a route only a confirmation card calls. Then the card was narrowed to what the conversation named: 138 rows across 37 campaigns to 18, 98 rows to 12, and a dry-run apply from 50 s to 6.9 s.
+- [Answers that survive a four-minute turn](https://cengizhandemiir.github.io/work/long-turns/index.md): A customer’s 269 s AI answer finished on the server and never reached the browser. An SSE ping every 15 s and a server-side save fixed it: in replays, 3 pings covered 54.7 s of silence and a turn cut at 29.8 s was still saved.
+- [Report search in 300 ms](https://cengizhandemiir.github.io/work/report-search/index.md): The AI assistant’s report search took 10.1–11.1 s and fell back to a title-only search. A prefix query took it to 298 ms in production, and an in-cluster table summary cut the table listing from up to 14 s to 0.05–0.29 s.
+- [Testing a live-data chat, one fix per finding](https://cengizhandemiir.github.io/work/expert-test-round/index.md): A test round on an AI assistant that answers from live Meta, Google Ads, GA4 and mobile-attribution APIs found money 100× too high, eight-day weeks and empty answers. Each finding got its own fix, measured on the same questions: failed rubric checks went from 25 to 10.
+- [Agent answers that match the account](https://cengizhandemiir.github.io/work/google-ads-ground-truth/index.md): 15% of the AI assistant’s Google Ads queries failed on invalid GAQL. A deterministic retry, replays against independent ground truth and exact row counts took failures to about 8% and made a top-10 answer equal a sum of 64,510 rows.
+- [Competitor video ads that play](https://cengizhandemiir.github.io/work/competitor-video/index.md): Competitor video ads from the Meta Ad Library play on our creative cards from about 10 lines of code. When a CDN header broke them, a one-line host rewrite took playback in Chrome from 0/56 to 56/56, and a budgeted nightly crawl now covers every page within 3 nights.
+- [Which of a day’s errors were real](https://cengizhandemiir.github.io/work/real-errors/index.md): One day of an insight worker’s failure log, sorted by marker: most events were noise or the customer’s to fix. Nine pull requests cut broken runs by 35% and auth API calls by 83%.
+- [Meta reports, from minutes to seconds](https://cengizhandemiir.github.io/work/meta-reports/index.md): Every Meta query in our insight worker ran as an asynchronous report job. Synchronous-first queries, parallel periods and a page-size fix took the median from 17–28 s to 1.1–4.3 s.
+- [Choosing the model by measurement](https://cengizhandemiir.github.io/work/choosing-the-model/index.md): Strict replays of real AI alerts showed a non-reasoning model scoring 0/5 on a threshold alert and finding none of 33 true rows; a reasoning model routed through configuration scored 5/5 and 31/33, and chat went from 2/9 to 8/9.
+
+## Notes
+
+- [Notes](https://cengizhandemiir.github.io/notes/index.md): Short notes on bugs and behaviours I ran into: the Turkish İ, Sec-Fetch headers, Google refresh tokens, 18-digit ids in JavaScript, a truthy "[]", streaming a huge prompt and more.
+- [Python’s casefold and the Turkish İ](https://cengizhandemiir.github.io/notes/turkish-dotted-i/index.md): Python’s casefold() turns the Turkish capital İ into two code points, so a “does not contain” filter on a term written with İ removed 0 rows instead of 106.
+- [curl does not send Sec-Fetch headers](https://cengizhandemiir.github.io/notes/curl-sec-fetch/index.md): A CDN redirect carrying Cross-Origin-Resource-Policy: same-origin stopped our videos in Chrome while curl got 206. The browser enforces the policy on no-cors media requests; curl neither enforces it nor sends Sec-Fetch headers.
+- [A Google refresh token refreshes only with the client that issued it](https://cengizhandemiir.github.io/notes/refresh-token-client/index.md): Search Console showed as not connected an hour after connecting, because our check refreshed the token with a different Google OAuth client from the one that issued it. Reproduced after 88 min idle.
+- [Elasticsearch ignored our gzip](https://cengizhandemiir.github.io/notes/elasticsearch-gzip/index.md): A listing tool pulled 24.8 MB of JSON tables from Elasticsearch per call. The query took 0.02–0.06 s and the transfer 10.5–20 s; a Painless script_fields summary brought the tool to 0.13–0.22 s.
+- [Türkçe karakterler ve ensure_ascii](https://cengizhandemiir.github.io/notes/ensure-ascii/index.md): Elasticsearch’teki rapor belgelerinin yaklaşık %51’i Türkçe harfleri JSON kaçışı olarak saklıyordu, bu yüzden Türkçe kelimeler aramada eşleşmiyordu. Çözüm, üç yazıcıda ensure_ascii=False oldu.
+- [tool_choice: none is not an answer](https://cengizhandemiir.github.io/notes/tool-choice-none/index.md): When an agent ran out of tool steps, forcing tool_choice none gave an answer of 0 characters. One added instruction gave 1,339, and at a 2-step limit the model said it could not open the tables instead of inventing figures.
+- [18-digit ids do not survive JavaScript](https://cengizhandemiir.github.io/notes/large-ids-in-javascript/index.md): pandas turned 18-digit Meta ad ids into int64, the browser’s JSON.parse rounded …598 to …600, and the preview API answered ad_not_found. Ids above 2^53 − 1 now stay text.
+- [The string "[]" is truthy](https://cengizhandemiir.github.io/notes/empty-list-is-truthy/index.md): A guard tested a list for emptiness after it had been JSON-encoded, and the string "[]" is never empty. 5.3% of a day’s reports ran for accounts with no data source.
+- [The Meta SDK reads report results 25 rows at a time](https://cengizhandemiir.github.io/notes/meta-sdk-25-rows/index.md): Reading a 16,609-row Meta report job with the SDK’s default page size took 665 requests and 236.6 s. Passing a limit of 500 to get_result() made it 34 requests and 24.2 s.
+- [Streaming does not help when the prompt is the bottleneck](https://cengizhandemiir.github.io/notes/streaming-big-prompt/index.md): On a prompt of about 412k tokens the first streamed chunk came after 23–53 s, and every chunk arrived within a millisecond. A 24-token control streamed its first chunk in 0.81 s.
+
+## About
+
+- [From a denim workshop to agents that show their work.](https://cengizhandemiir.github.io/about/index.md): A software engineer in Istanbul who came to software from mechatronics and QA, and checks an LLM agent’s answers against counts he makes himself.
+- [How I work with coding agents](https://cengizhandemiir.github.io/ai/index.md): How I use coding agents on production backend and LLM work: written briefs, parallel read-only audits, replays before merging, a number the system did not produce, and what stays with me.
+- [CV](https://cengizhandemiir.github.io/cv/index.md): Software engineer at Heybooster since 2024, QA engineer there from 2023. Python, FastAPI, MongoDB, Elasticsearch, AWS; LLM agents and their evaluation. B.Eng. Mechatronics, Bahçeşehir University.
+- [Now](https://cengizhandemiir.github.io/now/index.md): What I am working on in December 2026.
+- [Uses](https://cengizhandemiir.github.io/uses/index.md): The tools I work with: PyCharm, zsh, pytest with a local MongoDB and Redis, mypy, ruff, curl, Postman CLI, CloudWatch Logs Insights and Playwright.
+- [Colophon](https://cengizhandemiir.github.io/colophon/index.md): How this site is made: plain HTML and CSS, a few small scripts, a 3D workshop in three.js, self-hosted Archivo and IBM Plex Mono, figures in plain CSS, hosted on GitHub Pages.
+
+## Optional
+
+- [Cengizhan Demir — yazılım mühendisi](https://cengizhandemiir.github.io/tr/index.md): İstanbul’da yazılım mühendisi. Canlı reklam hesapları üzerinde çalışan bir LLM ajanı, arkasındaki veri hatları ve rakip reklam tarayıcısı geliştiriyorum; her cevabı bağımsız bir sayımla karşılaştırıyorum.
+- [Kot atölyesinden, işini gösteren ajanlara.](https://cengizhandemiir.github.io/tr/hakkimda/index.md): Yazılıma mekatronik ve QA üzerinden gelen, bir LLM ajanının cevaplarını kendi yaptığı sayımlarla karşılaştıran, İstanbul’da bir yazılım mühendisi.
+- [Kodlama ajanlarıyla nasıl çalışıyorum](https://cengizhandemiir.github.io/tr/yapay-zeka/index.md): Üretimdeki backend ve LLM işlerinde kodlama ajanlarını nasıl kullandığım: yazılı brifler, paralel ve salt okunur denetimler, birleştirmeden önce tekrar oynatma, sistemin üretmediği bir sayı ve bende kalan işler.

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Cengizhan Demir: notes</title>
+    <link>https://cengizhandemiir.github.io/notes/</link>
+    <atom:link href="https://cengizhandemiir.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Short notes on bugs and behaviours, each with the number that gave it away.</description>
+    <language>en</language>
+    <lastBuildDate>Thu, 26 Nov 2026 12:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Python’s casefold and the Turkish İ</title>
+      <link>https://cengizhandemiir.github.io/notes/turkish-dotted-i/</link>
+      <guid>https://cengizhandemiir.github.io/notes/turkish-dotted-i/</guid>
+      <pubDate>Thu, 26 Nov 2026 12:00:00 +0000</pubDate>
+      <description>Python’s casefold() turns the Turkish capital İ into two code points, so a “does not contain” filter on a term written with İ removed 0 rows instead of 106.</description>
+    </item>
+    <item>
+      <title>curl does not send Sec-Fetch headers</title>
+      <link>https://cengizhandemiir.github.io/notes/curl-sec-fetch/</link>
+      <guid>https://cengizhandemiir.github.io/notes/curl-sec-fetch/</guid>
+      <pubDate>Wed, 25 Nov 2026 12:00:00 +0000</pubDate>
+      <description>A CDN redirect carrying Cross-Origin-Resource-Policy: same-origin stopped our videos in Chrome while curl got 206. The browser enforces the policy on no-cors media requests; curl neither enforces it nor sends Sec-Fetch headers.</description>
+    </item>
+    <item>
+      <title>A Google refresh token refreshes only with the client that issued it</title>
+      <link>https://cengizhandemiir.github.io/notes/refresh-token-client/</link>
+      <guid>https://cengizhandemiir.github.io/notes/refresh-token-client/</guid>
+      <pubDate>Tue, 24 Nov 2026 12:00:00 +0000</pubDate>
+      <description>Search Console showed as not connected an hour after connecting, because our check refreshed the token with a different Google OAuth client from the one that issued it. Reproduced after 88 min idle.</description>
+    </item>
+    <item>
+      <title>Elasticsearch ignored our gzip</title>
+      <link>https://cengizhandemiir.github.io/notes/elasticsearch-gzip/</link>
+      <guid>https://cengizhandemiir.github.io/notes/elasticsearch-gzip/</guid>
+      <pubDate>Tue, 17 Nov 2026 12:00:00 +0000</pubDate>
+      <description>A listing tool pulled 24.8 MB of JSON tables from Elasticsearch per call. The query took 0.02–0.06 s and the transfer 10.5–20 s; a Painless script_fields summary brought the tool to 0.13–0.22 s.</description>
+    </item>
+    <item>
+      <title>Türkçe karakterler ve ensure_ascii</title>
+      <link>https://cengizhandemiir.github.io/notes/ensure-ascii/</link>
+      <guid>https://cengizhandemiir.github.io/notes/ensure-ascii/</guid>
+      <pubDate>Tue, 17 Nov 2026 12:00:00 +0000</pubDate>
+      <description>Elasticsearch’teki rapor belgelerinin yaklaşık %51’i Türkçe harfleri JSON kaçışı olarak saklıyordu, bu yüzden Türkçe kelimeler aramada eşleşmiyordu. Çözüm, üç yazıcıda ensure_ascii=False oldu.</description>
+    </item>
+    <item>
+      <title>tool_choice: none is not an answer</title>
+      <link>https://cengizhandemiir.github.io/notes/tool-choice-none/</link>
+      <guid>https://cengizhandemiir.github.io/notes/tool-choice-none/</guid>
+      <pubDate>Tue, 17 Nov 2026 12:00:00 +0000</pubDate>
+      <description>When an agent ran out of tool steps, forcing tool_choice none gave an answer of 0 characters. One added instruction gave 1,339, and at a 2-step limit the model said it could not open the tables instead of inventing figures.</description>
+    </item>
+    <item>
+      <title>18-digit ids do not survive JavaScript</title>
+      <link>https://cengizhandemiir.github.io/notes/large-ids-in-javascript/</link>
+      <guid>https://cengizhandemiir.github.io/notes/large-ids-in-javascript/</guid>
+      <pubDate>Tue, 27 Oct 2026 12:00:00 +0000</pubDate>
+      <description>pandas turned 18-digit Meta ad ids into int64, the browser’s JSON.parse rounded …598 to …600, and the preview API answered ad_not_found. Ids above 2^53 − 1 now stay text.</description>
+    </item>
+    <item>
+      <title>The string &quot;[]&quot; is truthy</title>
+      <link>https://cengizhandemiir.github.io/notes/empty-list-is-truthy/</link>
+      <guid>https://cengizhandemiir.github.io/notes/empty-list-is-truthy/</guid>
+      <pubDate>Thu, 15 Oct 2026 12:00:00 +0000</pubDate>
+      <description>A guard tested a list for emptiness after it had been JSON-encoded, and the string &quot;[]&quot; is never empty. 5.3% of a day’s reports ran for accounts with no data source.</description>
+    </item>
+    <item>
+      <title>The Meta SDK reads report results 25 rows at a time</title>
+      <link>https://cengizhandemiir.github.io/notes/meta-sdk-25-rows/</link>
+      <guid>https://cengizhandemiir.github.io/notes/meta-sdk-25-rows/</guid>
+      <pubDate>Fri, 09 Oct 2026 12:00:00 +0000</pubDate>
+      <description>Reading a 16,609-row Meta report job with the SDK’s default page size took 665 requests and 236.6 s. Passing a limit of 500 to get_result() made it 34 requests and 24.2 s.</description>
+    </item>
+    <item>
+      <title>Streaming does not help when the prompt is the bottleneck</title>
+      <link>https://cengizhandemiir.github.io/notes/streaming-big-prompt/</link>
+      <guid>https://cengizhandemiir.github.io/notes/streaming-big-prompt/</guid>
+      <pubDate>Thu, 21 May 2026 12:00:00 +0000</pubDate>
+      <description>On a prompt of about 412k tokens the first streamed chunk came after 23–53 s, and every chunk arrived within a millisecond. A 24-token control streamed its first chunk in 0.81 s.</description>
+    </item>
+  </channel>
+</rss>
